@@ -2,27 +2,27 @@
 <%- include('../../partials/header') %>
 
 <nav aria-label="breadcrumb">
-  <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="/products">Sản phẩm</a></li>
-    <li class="breadcrumb-item">
-      <a href="/products?categoryId=<%= category.id %>"><%= category.name %></a>
-    </li>
-    <li class="breadcrumb-item active"><%= product.name %></li>
-  </ol>
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/products">Sản phẩm</a></li>
+        <li class="breadcrumb-item">
+            <a href="/products?categoryId=<%= category.id %>"><%= category.name %></a>
+        </li>
+        <li class="breadcrumb-item active"><%= product.name %></li>
+    </ol>
 </nav>
 
 <div class="row">
-  <div class="col-md-8">
-    <h1 class="h2"><%= product.name %></h1>
-    <p class="fs-3 text-danger fw-bold"><%= formatPrice(product.price) %></p>
-    <p><%= product.description %></p>
-    <% if (product.stock > 0) { %>
-      <p class="text-success">Còn <%= product.stock %> sản phẩm</p>
-      <button class="btn btn-success" disabled>Thêm vào giỏ (buổi 11)</button>
-    <% } else { %>
-      <p class="text-secondary">Tạm hết hàng</p>
-    <% } %>
-  </div>
+    <div class="col-md-8">
+        <h1 class="h2"><%= product.name %></h1>
+        <p class="fs-3 text-danger fw-bold"><%= formatPrice(product.price) %></p>
+        <p><%= product.description %></p>
+        <% if (product.stock > 0) { %>
+            <p class="text-success">Còn <%= product.stock %> sản phẩm</p>
+            <button class="btn btn-success" disabled>Thêm vào giỏ (buổi 11)</button>
+        <% } else { %>
+            <p class="text-secondary">Tạm hết hàng</p>
+        <% } %>
+    </div>
 </div>
 
 <%- include('../../partials/footer') %>

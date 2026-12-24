@@ -1,5 +1,5 @@
 import express from 'express';
-import { PUBLIC_DIR, VIEWS_DIR, BOOTSTRAP_DIR } from './config/paths.js';
+import {PUBLIC_DIR, VIEWS_DIR, BOOTSTRAP_DIR} from './config/paths.js';
 import logger from './middlewares/logger.js';
 import setLocals from './middlewares/setLocals.js';
 import notFound from './middlewares/notFound.js';
@@ -24,7 +24,7 @@ app.use(logger);
 app.use(express.static(PUBLIC_DIR));
 app.use('/vendor/bootstrap', express.static(BOOTSTRAP_DIR));
 app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({extended: false}));
 app.use(setLocals);
 
 // 4. Router

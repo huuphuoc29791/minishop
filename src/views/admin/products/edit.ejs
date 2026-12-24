@@ -3,10 +3,10 @@
 
 <h1 class="h3 mb-3">Sửa sản phẩm #<%= product.id %></h1>
 <%- include('../../partials/product-form', {
-  action: `/admin/products/${product.id}`,
-  submitLabel: 'Cập nhật',
-  values: product,
-  error: null,
+action: `/admin/products/${product.id}`,
+submitLabel: 'Cập nhật',
+values: product,
+error: null,
 }) %>
 
 <%- include('../../partials/footer') %>
