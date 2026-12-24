@@ -4,10 +4,10 @@
 <h1 class="h3 mb-3">Sửa sản phẩm #<%= product.id %></h1>
 <%# Form HTML chỉ gửi được POST, ?_method=PUT để method-override đổi thành PUT %>
 <%- include('../../partials/product-form', {
-  action: `/admin/products/${product.id}?_method=PUT`,
-  submitLabel: 'Cập nhật',
-  values,
-  errors,
+action: `/admin/products/${product.id}?_method=PUT`,
+submitLabel: 'Cập nhật',
+values,
+errors,
 }) %>
 
 <%- include('../../partials/footer') %>

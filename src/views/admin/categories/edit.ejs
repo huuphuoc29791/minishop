@@ -3,10 +3,10 @@
 
 <h1 class="h3 mb-3">Sửa danh mục #<%= category.id %></h1>
 <%- include('../../partials/category-form', {
-  action: `/admin/categories/${category.id}?_method=PUT`,
-  submitLabel: 'Cập nhật',
-  values,
-  errors,
+action: `/admin/categories/${category.id}?_method=PUT`,
+submitLabel: 'Cập nhật',
+values,
+errors,
 }) %>
 
 <%- include('../../partials/footer') %>
