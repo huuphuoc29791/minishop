@@ -6,12 +6,16 @@
   "scripts": {
     "start": "node --env-file=.env server.js",
     "dev": "node --watch --env-file=.env server.js",
-    "seed": "node --env-file=.env scripts/seed.js"
+    "seed": "node --env-file=.env scripts/seed.js",
+    "seed:users": "node --env-file=.env scripts/seed-users.js"
   },
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "bootstrap": "^5.3.9",
+    "connect-mongo": "^6.0.0",
     "ejs": "^7.0.2",
     "express": "^5.3.0",
+    "express-session": "^1.19.0",
     "method-override": "^3.0.0",
     "mongoose": "^9.13.5",
     "multer": "^2.5.0"
