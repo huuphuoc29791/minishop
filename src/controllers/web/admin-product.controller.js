@@ -1,15 +1,9 @@
 import * as productService from '../../services/product.service.js';
 import { SORT_OPTIONS, parseProductQuery } from '../../utils/productQuery.js';
+import flashRedirect from '../../utils/flashRedirect.js';
 import toFormErrors from '../../utils/toFormErrors.js';
 
 const PAGE_SIZE = 10;
-
-// Thông báo hiển thị sau khi chuyển hướng (Post/Redirect/Get)
-const MESSAGES = {
-  created: 'Đã thêm sản phẩm',
-  updated: 'Đã cập nhật sản phẩm',
-  deleted: 'Đã xóa sản phẩm',
-};
 
 // Allowlist: chỉ lấy các trường được phép từ form (chống Mass Assignment)
 const pickProduct = (body) => ({
@@ -34,7 +28,6 @@ export const index = async (req, res) => {
     pagination,
     filters,
     sortOptions: SORT_OPTIONS,
-    message: MESSAGES[req.query.message] ?? null,
   });
 };
 
@@ -62,7 +55,7 @@ export const store = async (req, res) => {
     if (!errors) throw err;
     return renderErrors(errors);
   }
-  res.redirect(303, '/admin/products?message=created');
+  await flashRedirect(req, res, '/admin/products', 'Đã thêm sản phẩm');
 };
 
 // GET /admin/products/:id/edit
@@ -94,11 +87,11 @@ export const update = async (req, res) => {
     if (!errors) throw err;
     return renderErrors(errors);
   }
-  res.redirect(303, '/admin/products?message=updated');
+  await flashRedirect(req, res, '/admin/products', 'Đã cập nhật sản phẩm');
 };
 
 // DELETE /admin/products/:id
 export const destroy = async (req, res) => {
   await productService.deleteProduct(req.id);
-  res.redirect(303, '/admin/products?message=deleted');
+  await flashRedirect(req, res, '/admin/products', 'Đã xóa sản phẩm');
 };

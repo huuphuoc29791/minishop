@@ -2,6 +2,7 @@ import { Router } from 'express';
 import * as adminController from '../../controllers/web/admin.controller.js';
 import * as productController from '../../controllers/web/admin-product.controller.js';
 import * as categoryController from '../../controllers/web/admin-category.controller.js';
+import * as userController from '../../controllers/web/admin-user.controller.js';
 import { requireAuth, requireRole } from '../../middlewares/auth.js';
 import validateId from '../../middlewares/validateId.js';
 import uploadProductImages from '../../middlewares/uploadProductImages.js';
@@ -30,5 +31,9 @@ router.post('/categories', categoryController.store);
 router.get('/categories/:id/edit', validateId, categoryController.edit);
 router.put('/categories/:id', validateId, categoryController.update);
 router.delete('/categories/:id', validateId, categoryController.destroy);
+
+// Quản lý người dùng
+router.get('/users', userController.index);
+router.put('/users/:id/status', validateId, userController.updateStatus);
 
 export default router;

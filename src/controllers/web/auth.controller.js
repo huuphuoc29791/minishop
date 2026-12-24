@@ -57,8 +57,10 @@ export const login = async (req, res) => {
       title: 'Đăng nhập', email, error: err.message,
     });
   }
+  // Lấy returnTo TRƯỚC khi startSession tạo session mới (dữ liệu cũ sẽ mất)
+  const homeUrl = user.role === 'admin' ? '/admin' : '/';
+  const url = req.session.returnTo ?? homeUrl;
   await startSession(req, user);
-  const url = user.role === 'admin' ? '/admin' : '/';
   await flashRedirect(req, res, url, `Xin chào ${user.name}!`);
 };
 
@@ -67,4 +69,29 @@ export const logout = async (req, res) => {
   await endSession(req);
   res.clearCookie(SESSION_COOKIE); // xóa luôn cookie ở trình duyệt
   res.redirect(303, '/');
+};
+
+// GET /password
+export const showChangePassword = (req, res) => {
+  res.render('auth/password', { title: 'Đổi mật khẩu', errors: {} });
+};
+
+// PUT /password
+export const changePassword = async (req, res) => {
+  const data = {
+    currentPassword: toText(req.body?.currentPassword),
+    password: toText(req.body?.password),
+    confirmPassword: toText(req.body?.confirmPassword),
+  };
+  let user;
+  try {
+    user = await authService.changePassword(req.user.id, data);
+  } catch (err) {
+    const errors = toFormErrors(err);
+    if (!errors) throw err;
+    return res.status(422).render('auth/password', { title: 'Đổi mật khẩu', errors });
+  }
+  // Tạo session mới cho thiết bị này; các thiết bị khác bị đăng xuất
+  await startSession(req, user);
+  await flashRedirect(req, res, `/users/${user.id}`, 'Đã đổi mật khẩu');
 };

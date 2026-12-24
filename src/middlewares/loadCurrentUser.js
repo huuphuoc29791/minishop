@@ -6,10 +6,12 @@ const loadCurrentUser = async (req, res, next) => {
   req.user = null;
   if (req.session.userId) {
     const user = await User.findById(req.session.userId);
-    if (user?.isActive) {
+    // Đổi mật khẩu sau khi session này đăng nhập → session hết hiệu lực
+    const isStale = user?.passwordChangedAt?.getTime() > req.session.loginAt;
+    if (user?.isActive && !isStale) {
       req.user = user;
     } else {
-      delete req.session.userId; // tài khoản đã bị xóa hoặc bị khóa
+      delete req.session.userId; // đã bị xóa, bị khóa hoặc đã đổi mật khẩu
     }
   }
   res.locals.currentUser = req.user; // để header.ejs hiện đúng menu

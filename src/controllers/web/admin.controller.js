@@ -1,12 +1,16 @@
 import Product from '../../models/product.model.js';
 import Category from '../../models/category.model.js';
+import User from '../../models/user.model.js';
 
 // GET /admin
 export const dashboard = async (req, res) => {
   // countDocuments đếm ngay trong MongoDB, không tải toàn bộ document về
-  const [totalProducts, totalCategories] = await Promise.all([
+  const [totalProducts, totalCategories, totalUsers] = await Promise.all([
     Product.countDocuments(),
     Category.countDocuments(),
+    User.countDocuments(),
   ]);
-  res.render('admin/index', { title: 'Quản trị', totalProducts, totalCategories });
+  res.render('admin/index', {
+    title: 'Quản trị', totalProducts, totalCategories, totalUsers,
+  });
 };

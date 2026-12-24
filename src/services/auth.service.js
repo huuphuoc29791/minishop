@@ -43,3 +43,20 @@ export const login = async (email, password) => {
   }
   return user;
 };
+
+// Đổi mật khẩu: phải biết mật khẩu hiện tại, đề phòng người khác mượn máy đang đăng nhập
+export const changePassword = async (userId, data) => {
+  const { currentPassword, password, confirmPassword } = data;
+  const user = await User.findById(userId).select('+passwordHash');
+
+  const errors = validateNewPassword(password, confirmPassword);
+  if (!await verifyPassword(currentPassword, user.passwordHash)) {
+    errors.currentPassword = 'Mật khẩu hiện tại không đúng';
+  }
+  if (Object.keys(errors).length > 0) throw createFormError(errors);
+
+  user.passwordHash = await hashPassword(password);
+  user.passwordChangedAt = new Date();
+  await user.save();
+  return user;
+};

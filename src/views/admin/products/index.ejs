@@ -6,10 +6,6 @@
   <a href="/admin/products/create" class="btn btn-primary">+ Thêm sản phẩm</a>
 </div>
 
-<% if (message) { %>
-  <div class="alert alert-success"><%= message %></div>
-<% } %>
-
 <%- include('../../partials/product-filter', { action: '/admin/products', showStatus: true }) %>
 
 <table class="table table-striped table-hover align-middle">

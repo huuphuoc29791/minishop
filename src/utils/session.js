@@ -10,6 +10,7 @@ export const startSession = async (req, user) => {
     req.session.regenerate((err) => (err ? reject(err) : resolve()));
   });
   req.session.userId = user.id;
+  req.session.loginAt = Date.now(); // để so với user.passwordChangedAt
   await saveSession(req);
 };
 

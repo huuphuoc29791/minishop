@@ -23,6 +23,8 @@ const userSchema = new Schema(
     // Chỉ lưu HASH, không bao giờ lưu mật khẩu.
     // select: false → các truy vấn không trả về trường này, trừ khi yêu cầu rõ
     passwordHash: { type: String, required: true, select: false },
+    // Session đăng nhập trước thời điểm này không còn hiệu lực
+    passwordChangedAt: { type: Date, default: null },
     role: { type: String, enum: ROLES, default: 'customer' },
     isActive: { type: Boolean, default: true }, // false: tài khoản bị khóa
   },
