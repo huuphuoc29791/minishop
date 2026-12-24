@@ -1,6 +1,6 @@
 import express from 'express';
 import methodOverride from 'method-override';
-import { PUBLIC_DIR, VIEWS_DIR, BOOTSTRAP_DIR, UPLOAD_DIR } from './config/paths.js';
+import {PUBLIC_DIR, VIEWS_DIR, BOOTSTRAP_DIR, UPLOAD_DIR} from './config/paths.js';
 import logger from './middlewares/logger.js';
 import setLocals from './middlewares/setLocals.js';
 import notFound from './middlewares/notFound.js';
@@ -28,10 +28,10 @@ app.use(express.static(PUBLIC_DIR));
 app.use('/vendor/bootstrap', express.static(BOOTSTRAP_DIR));
 // Ảnh tải lên: nosniff → trình duyệt không tự đoán lại loại file
 app.use('/uploads', express.static(UPLOAD_DIR, {
-  setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff'),
+    setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff'),
 }));
 app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({extended: false}));
 app.use(methodOverride('_method')); // POST ...?_method=PUT → PUT
 app.use(setLocals);
 

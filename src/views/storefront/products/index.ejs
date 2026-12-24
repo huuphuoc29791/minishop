@@ -6,15 +6,15 @@
 <%- include('../../partials/product-filter', { action: '/products', showStatus: false }) %>
 
 <% if (products.length === 0) { %>
-  <div class="alert alert-info">Không tìm thấy sản phẩm phù hợp. <a href="/products">Xem tất cả</a></div>
+    <div class="alert alert-info">Không tìm thấy sản phẩm phù hợp. <a href="/products">Xem tất cả</a></div>
 <% } else { %>
-  <div class="row g-4">
-    <% products.forEach((product) => { %>
-      <div class="col-sm-6 col-lg-4">
-        <%- include('../../partials/product-card', { product }) %>
-      </div>
-    <% }) %>
-  </div>
+    <div class="row g-4">
+        <% products.forEach((product) => { %>
+            <div class="col-sm-6 col-lg-4">
+                <%- include('../../partials/product-card', { product }) %>
+            </div>
+        <% }) %>
+    </div>
 <% } %>
 
 <%- include('../../partials/pagination') %>

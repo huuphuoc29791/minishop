@@ -1,17 +1,17 @@
 <%# Form dùng chung cho Thêm và Sửa danh mục. Cần: action, submitLabel, values, errors %>
 <form action="<%= action %>" method="POST" class="col-lg-6" novalidate>
-  <div class="mb-3">
-    <label for="name" class="form-label">Tên danh mục</label>
-    <input type="text" id="name" name="name" value="<%= values.name ?? '' %>"
-           class="form-control <%= errors.name ? 'is-invalid' : '' %>">
-    <div class="invalid-feedback"><%= errors.name %></div>
-  </div>
-  <div class="mb-3">
-    <label for="description" class="form-label">Mô tả</label>
-    <textarea id="description" name="description" rows="2"
-              class="form-control <%= errors.description ? 'is-invalid' : '' %>"><%= values.description ?? '' %></textarea>
-    <div class="invalid-feedback"><%= errors.description %></div>
-  </div>
-  <button type="submit" class="btn btn-primary"><%= submitLabel %></button>
-  <a href="/admin/categories" class="btn btn-secondary">Hủy</a>
+    <div class="mb-3">
+        <label for="name" class="form-label">Tên danh mục</label>
+        <input type="text" id="name" name="name" value="<%= values.name ?? '' %>"
+               class="form-control <%= errors.name ? 'is-invalid' : '' %>">
+        <div class="invalid-feedback"><%= errors.name %></div>
+    </div>
+    <div class="mb-3">
+        <label for="description" class="form-label">Mô tả</label>
+        <textarea id="description" name="description" rows="2"
+                  class="form-control <%= errors.description ? 'is-invalid' : '' %>"><%= values.description ?? '' %></textarea>
+        <div class="invalid-feedback"><%= errors.description %></div>
+    </div>
+    <button type="submit" class="btn btn-primary"><%= submitLabel %></button>
+    <a href="/admin/categories" class="btn btn-secondary">Hủy</a>
 </form>
