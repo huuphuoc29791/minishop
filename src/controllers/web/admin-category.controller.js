@@ -1,12 +1,6 @@
 import * as categoryService from '../../services/category.service.js';
+import flashRedirect from '../../utils/flashRedirect.js';
 import toFormErrors from '../../utils/toFormErrors.js';
-
-const MESSAGES = {
-    created: {type: 'success', text: 'Đã thêm danh mục'},
-    updated: {type: 'success', text: 'Đã cập nhật danh mục'},
-    deleted: {type: 'success', text: 'Đã xóa danh mục'},
-    'has-products': {type: 'danger', text: 'Không thể xóa danh mục đang có sản phẩm'},
-};
 
 // Allowlist các trường của form danh mục
 const pickCategory = (body) => ({name: body.name, description: body.description});
@@ -16,7 +10,6 @@ export const index = async (req, res) => {
     res.render('admin/categories/index', {
         title: 'Quản lý danh mục',
         list: await categoryService.listCategories(),
-        message: MESSAGES[req.query.status] ?? null,
     });
 };
 
@@ -37,7 +30,7 @@ export const store = async (req, res) => {
             title: 'Thêm danh mục', values: data, errors,
         });
     }
-    res.redirect(303, '/admin/categories?status=created');
+    await flashRedirect(req, res, '/admin/categories', 'Đã thêm danh mục');
 };
 
 // GET /admin/categories/:id/edit
@@ -60,7 +53,7 @@ export const update = async (req, res) => {
             title: 'Sửa danh mục', category: {id: req.id}, values: data, errors,
         });
     }
-    res.redirect(303, '/admin/categories?status=updated');
+    await flashRedirect(req, res, '/admin/categories', 'Đã cập nhật danh mục');
 };
 
 // DELETE /admin/categories/:id
@@ -68,9 +61,9 @@ export const destroy = async (req, res) => {
     try {
         await categoryService.deleteCategory(req.id);
     } catch (err) {
-        // 409: còn sản phẩm → quay về danh sách kèm thông báo; lỗi khác → errorHandler
-        if (err.status !== 409) throw err;
-        return res.redirect(303, '/admin/categories?status=has-products');
+        if (err.status !== 409) throw err; // lỗi khác → errorHandler
+        // 409: còn sản phẩm → quay về danh sách kèm lý do lấy từ Service
+        return flashRedirect(req, res, '/admin/categories', err.message, 'danger');
     }
-    res.redirect(303, '/admin/categories?status=deleted');
+    await flashRedirect(req, res, '/admin/categories', 'Đã xóa danh mục');
 };

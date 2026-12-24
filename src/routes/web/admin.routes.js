@@ -2,16 +2,16 @@ import {Router} from 'express';
 import * as adminController from '../../controllers/web/admin.controller.js';
 import * as productController from '../../controllers/web/admin-product.controller.js';
 import * as categoryController from '../../controllers/web/admin-category.controller.js';
+import * as userController from '../../controllers/web/admin-user.controller.js';
+import {requireAuth, requireRole} from '../../middlewares/auth.js';
 import validateId from '../../middlewares/validateId.js';
 import uploadProductImages from '../../middlewares/uploadProductImages.js';
 
 const router = Router();
 
-// Router-level middleware (buổi 10 sẽ kiểm tra đăng nhập Admin tại đây)
-router.use((req, res, next) => {
-    console.log('→ Đang vào khu vực quản trị');
-    next();
-});
+// Khóa TOÀN BỘ khu vực quản trị bằng một dòng, đặt trước mọi route.
+// Upload cũng nằm sau dòng này: chưa đăng nhập thì không ghi được file nào
+router.use(requireAuth, requireRole('admin'));
 
 router.get('/', adminController.dashboard);
 
@@ -31,5 +31,9 @@ router.post('/categories', categoryController.store);
 router.get('/categories/:id/edit', validateId, categoryController.edit);
 router.put('/categories/:id', validateId, categoryController.update);
 router.delete('/categories/:id', validateId, categoryController.destroy);
+
+// Quản lý người dùng
+router.get('/users', userController.index);
+router.put('/users/:id/status', validateId, userController.updateStatus);
 
 export default router;
