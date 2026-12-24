@@ -3,14 +3,26 @@
 
 <h1 class="h3 mb-3">Hồ sơ tài khoản</h1>
 <table class="table w-auto">
-  <tr><th class="pe-5">Họ tên</th><td><%= profile.name %></td></tr>
-  <tr><th>Email</th><td><%= profile.email %></td></tr>
-  <tr><th>Vai trò</th><td><%= profile.role === 'admin' ? 'Quản trị viên' : 'Khách hàng' %></td></tr>
-  <tr><th>Ngày tham gia</th><td><%= profile.createdAt.toLocaleDateString('vi-VN') %></td></tr>
+    <tr>
+        <th class="pe-5">Họ tên</th>
+        <td><%= profile.name %></td>
+    </tr>
+    <tr>
+        <th>Email</th>
+        <td><%= profile.email %></td>
+    </tr>
+    <tr>
+        <th>Vai trò</th>
+        <td><%= profile.role === 'admin' ? 'Quản trị viên' : 'Khách hàng' %></td>
+    </tr>
+    <tr>
+        <th>Ngày tham gia</th>
+        <td><%= profile.createdAt.toLocaleDateString('vi-VN') %></td>
+    </tr>
 </table>
 <%# Admin xem hồ sơ người khác thì không có nút này %>
 <% if (profile.id === currentUser.id) { %>
-  <a href="/password" class="btn btn-outline-primary btn-sm">Đổi mật khẩu</a>
+    <a href="/password" class="btn btn-outline-primary btn-sm">Đổi mật khẩu</a>
 <% } %>
 
 <%- include('../partials/footer') %>

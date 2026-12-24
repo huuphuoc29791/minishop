@@ -5,15 +5,15 @@
 <p class="text-muted"><%= category.description %></p>
 
 <% if (products.length === 0) { %>
-  <div class="alert alert-info">Danh mục chưa có sản phẩm.</div>
+    <div class="alert alert-info">Danh mục chưa có sản phẩm.</div>
 <% } else { %>
-  <div class="row g-4">
-    <% products.forEach((product) => { %>
-      <div class="col-sm-6 col-lg-4">
-        <%- include('../../partials/product-card', { product }) %>
-      </div>
-    <% }) %>
-  </div>
+    <div class="row g-4">
+        <% products.forEach((product) => { %>
+            <div class="col-sm-6 col-lg-4">
+                <%- include('../../partials/product-card', { product }) %>
+            </div>
+        <% }) %>
+    </div>
 <% } %>
 
 <%- include('../../partials/pagination') %>

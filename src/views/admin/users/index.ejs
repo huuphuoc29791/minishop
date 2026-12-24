@@ -4,42 +4,43 @@
 <h1 class="h3 mb-3">Quản lý người dùng <span class="text-muted fs-6">(<%= users.length %>)</span></h1>
 
 <table class="table table-striped align-middle">
-  <thead class="table-dark">
+    <thead class="table-dark">
     <tr>
-      <th>Họ tên</th>
-      <th>Email</th>
-      <th>Vai trò</th>
-      <th>Trạng thái</th>
-      <th class="text-end">Thao tác</th>
+        <th>Họ tên</th>
+        <th>Email</th>
+        <th>Vai trò</th>
+        <th>Trạng thái</th>
+        <th class="text-end">Thao tác</th>
     </tr>
-  </thead>
-  <tbody>
+    </thead>
+    <tbody>
     <% users.forEach((user) => { %>
-      <tr>
-        <td><a href="/users/<%= user._id %>"><%= user.name %></a></td>
-        <td><%= user.email %></td>
-        <td>
-          <span class="badge <%= user.role === 'admin' ? 'text-bg-warning' : 'text-bg-light' %>"><%= user.role %></span>
-        </td>
-        <td>
+        <tr>
+            <td><a href="/users/<%= user._id %>"><%= user.name %></a></td>
+            <td><%= user.email %></td>
+            <td>
+                <span class="badge <%= user.role === 'admin' ? 'text-bg-warning' : 'text-bg-light' %>"><%= user.role %></span>
+            </td>
+            <td>
           <span class="badge <%= user.isActive ? 'text-bg-success' : 'text-bg-secondary' %>">
             <%= user.isActive ? 'Hoạt động' : 'Đã khóa' %>
           </span>
-        </td>
-        <td class="text-end">
-          <%# Ẩn nút với chính mình cho gọn giao diện; Service vẫn kiểm tra lại %>
-          <% if (String(user._id) !== currentUser.id) { %>
-            <form action="/admin/users/<%= user._id %>/status?_method=PUT" method="POST">
-              <input type="hidden" name="isActive" value="<%= !user.isActive %>">
-              <button type="submit" class="btn btn-sm <%= user.isActive ? 'btn-outline-danger' : 'btn-outline-success' %>">
-                <%= user.isActive ? 'Khóa' : 'Mở khóa' %>
-              </button>
-            </form>
-          <% } %>
-        </td>
-      </tr>
+            </td>
+            <td class="text-end">
+                <%# Ẩn nút với chính mình cho gọn giao diện; Service vẫn kiểm tra lại %>
+                <% if (String(user._id) !== currentUser.id) { %>
+                    <form action="/admin/users/<%= user._id %>/status?_method=PUT" method="POST">
+                        <input type="hidden" name="isActive" value="<%= !user.isActive %>">
+                        <button type="submit"
+                                class="btn btn-sm <%= user.isActive ? 'btn-outline-danger' : 'btn-outline-success' %>">
+                            <%= user.isActive ? 'Khóa' : 'Mở khóa' %>
+                        </button>
+                    </form>
+                <% } %>
+            </td>
+        </tr>
     <% }) %>
-  </tbody>
+    </tbody>
 </table>
 
 <%- include('../../partials/footer') %>

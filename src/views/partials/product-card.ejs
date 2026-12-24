@@ -1,15 +1,15 @@
 <div class="card h-100 shadow-sm">
-  <%# Dữ liệu lean() không có virtual thumbnail và id → dùng images[0] và _id %>
-  <img src="<%= product.images?.[0] ?? '/images/no-image.svg' %>" class="card-img-top product-thumb"
-       alt="<%= product.name %>" loading="lazy">
-  <div class="card-body d-flex flex-column">
-    <h5 class="card-title"><%= product.name %></h5>
-    <p class="card-text text-danger fw-bold mb-1"><%= formatPrice(product.price) %></p>
-    <% if (product.stock > 0) { %>
-      <span class="badge text-bg-success align-self-start mb-3">Còn hàng</span>
-    <% } else { %>
-      <span class="badge text-bg-secondary align-self-start mb-3">Hết hàng</span>
-    <% } %>
-    <a href="/products/<%= product._id %>" class="btn btn-primary btn-sm mt-auto">Xem chi tiết</a>
-  </div>
+    <%# Dữ liệu lean() không có virtual thumbnail và id → dùng images[0] và _id %>
+    <img src="<%= product.images?.[0] ?? '/images/no-image.svg' %>" class="card-img-top product-thumb"
+         alt="<%= product.name %>" loading="lazy">
+    <div class="card-body d-flex flex-column">
+        <h5 class="card-title"><%= product.name %></h5>
+        <p class="card-text text-danger fw-bold mb-1"><%= formatPrice(product.price) %></p>
+        <% if (product.stock > 0) { %>
+            <span class="badge text-bg-success align-self-start mb-3">Còn hàng</span>
+        <% } else { %>
+            <span class="badge text-bg-secondary align-self-start mb-3">Hết hàng</span>
+        <% } %>
+        <a href="/products/<%= product._id %>" class="btn btn-primary btn-sm mt-auto">Xem chi tiết</a>
+    </div>
 </div>

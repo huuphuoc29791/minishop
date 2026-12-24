@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import {randomUUID} from 'node:crypto';
 import bcrypt from 'bcrypt';
 
 const COST = 12; // 2^12 vòng lặp, khoảng 0,2–0,3 giây mỗi lần băm

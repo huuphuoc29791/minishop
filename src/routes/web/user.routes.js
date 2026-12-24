@@ -1,6 +1,6 @@
-import { Router } from 'express';
+import {Router} from 'express';
 import * as userController from '../../controllers/web/user.controller.js';
-import { requireAuth, requireSelfOrAdmin } from '../../middlewares/auth.js';
+import {requireAuth, requireSelfOrAdmin} from '../../middlewares/auth.js';
 import validateId from '../../middlewares/validateId.js';
 
 const router = Router();

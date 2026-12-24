@@ -2,44 +2,47 @@
 <%- include('../../partials/header') %>
 
 <nav aria-label="breadcrumb">
-  <ol class="breadcrumb">
-    <li class="breadcrumb-item"><a href="/products">Sản phẩm</a></li>
-    <li class="breadcrumb-item">
-      <a href="/products?categoryId=<%= product.category.id %>"><%= product.category.name %></a>
-    </li>
-    <li class="breadcrumb-item active"><%= product.name %></li>
-  </ol>
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/products">Sản phẩm</a></li>
+        <li class="breadcrumb-item">
+            <a href="/products?categoryId=<%= product.category.id %>"><%= product.category.name %></a>
+        </li>
+        <li class="breadcrumb-item active"><%= product.name %></li>
+    </ol>
 </nav>
 
 <div class="row g-4">
-  <div class="col-md-5">
-    <%# thumbnail, inStock là virtual khai báo trong Model %>
-    <img src="<%= product.thumbnail %>" class="img-fluid border rounded" alt="<%= product.name %>">
-    <div class="d-flex gap-2 mt-2">
-      <% product.images.slice(1).forEach((image) => { %>
-        <a href="<%= image %>"><img src="<%= image %>" class="border rounded product-gallery" alt=""></a>
-      <% }) %>
+    <div class="col-md-5">
+        <%# thumbnail, inStock là virtual khai báo trong Model %>
+        <img src="<%= product.thumbnail %>" class="img-fluid border rounded" alt="<%= product.name %>">
+        <div class="d-flex gap-2 mt-2">
+            <% product.images.slice(1).forEach((image) => { %>
+                <a href="<%= image %>"><img src="<%= image %>" class="border rounded product-gallery" alt=""></a>
+            <% }) %>
+        </div>
     </div>
-  </div>
-  <div class="col-md-7">
-    <h1 class="h2"><%= product.name %></h1>
-    <p class="fs-3 text-danger fw-bold"><%= formatPrice(product.price) %></p>
-    <p><%= product.description %></p>
-    <% if (product.specs.length > 0) { %>
-      <h2 class="h5">Thông số kỹ thuật</h2>
-      <table class="table table-sm w-auto">
-        <% product.specs.forEach((spec) => { %>
-          <tr><th class="pe-4"><%= spec.label %></th><td><%= spec.value %></td></tr>
-        <% }) %>
-      </table>
-    <% } %>
-    <% if (product.inStock) { %>
-      <p class="text-success">Còn <%= product.stock %> sản phẩm</p>
-      <button class="btn btn-success" disabled>Thêm vào giỏ (buổi 11)</button>
-    <% } else { %>
-      <p class="text-secondary">Tạm hết hàng</p>
-    <% } %>
-  </div>
+    <div class="col-md-7">
+        <h1 class="h2"><%= product.name %></h1>
+        <p class="fs-3 text-danger fw-bold"><%= formatPrice(product.price) %></p>
+        <p><%= product.description %></p>
+        <% if (product.specs.length > 0) { %>
+            <h2 class="h5">Thông số kỹ thuật</h2>
+            <table class="table table-sm w-auto">
+                <% product.specs.forEach((spec) => { %>
+                    <tr>
+                        <th class="pe-4"><%= spec.label %></th>
+                        <td><%= spec.value %></td>
+                    </tr>
+                <% }) %>
+            </table>
+        <% } %>
+        <% if (product.inStock) { %>
+            <p class="text-success">Còn <%= product.stock %> sản phẩm</p>
+            <button class="btn btn-success" disabled>Thêm vào giỏ (buổi 11)</button>
+        <% } else { %>
+            <p class="text-secondary">Tạm hết hàng</p>
+        <% } %>
+    </div>
 </div>
 
 <%- include('../../partials/footer') %>

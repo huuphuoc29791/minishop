@@ -1,6 +1,6 @@
 // Encoding, Encryption, Hashing và Salt. Chạy: node demos/06-hashing.js
 import {
-  createCipheriv, createDecipheriv, createHash, randomBytes,
+    createCipheriv, createDecipheriv, createHash, randomBytes,
 } from 'node:crypto';
 import bcrypt from 'bcrypt';
 
@@ -18,7 +18,7 @@ const encrypted = Buffer.concat([cipher.update(password), cipher.final()]);
 const decipher = createDecipheriv('aes-256-gcm', key, iv);
 decipher.setAuthTag(cipher.getAuthTag());
 console.log('2. AES:', encrypted.toString('hex'), '→',
-  decipher.update(encrypted).toString() + decipher.final().toString());
+    decipher.update(encrypted).toString() + decipher.final().toString());
 
 // 3. Hash nhanh, không salt: hai người cùng mật khẩu → cùng hash
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
@@ -32,11 +32,11 @@ console.log('   bcrypt B:', hashB);
 
 // 5. Kiểm tra: compare() đọc salt từ hash rồi băm lại mật khẩu vừa nhập
 console.log('5. Đúng mật khẩu:', await bcrypt.compare(password, hashA),
-  '| Sai mật khẩu:', await bcrypt.compare('Matkhau123', hashA));
+    '| Sai mật khẩu:', await bcrypt.compare('Matkhau123', hashA));
 
 // 6. Cost tăng 1 → chậm gấp đôi
 for (const cost of [10, 12, 14]) {
-  const start = Date.now();
-  await bcrypt.hash(password, cost);
-  console.log(`6. cost ${cost}: ${Date.now() - start}ms`);
+    const start = Date.now();
+    await bcrypt.hash(password, cost);
+    console.log(`6. cost ${cost}: ${Date.now() - start}ms`);
 }

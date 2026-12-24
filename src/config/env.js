@@ -3,9 +3,9 @@
 const REQUIRED = ['MONGODB_URI', 'SESSION_SECRET'];
 
 for (const key of REQUIRED) {
-  if (!process.env[key]) {
-    throw new Error(`Thiếu biến môi trường ${key}. Hãy kiểm tra file .env`);
-  }
+    if (!process.env[key]) {
+        throw new Error(`Thiếu biến môi trường ${key}. Hãy kiểm tra file .env`);
+    }
 }
 
 export const NODE_ENV = process.env.NODE_ENV ?? 'development';

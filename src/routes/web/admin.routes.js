@@ -1,9 +1,9 @@
-import { Router } from 'express';
+import {Router} from 'express';
 import * as adminController from '../../controllers/web/admin.controller.js';
 import * as productController from '../../controllers/web/admin-product.controller.js';
 import * as categoryController from '../../controllers/web/admin-category.controller.js';
 import * as userController from '../../controllers/web/admin-user.controller.js';
-import { requireAuth, requireRole } from '../../middlewares/auth.js';
+import {requireAuth, requireRole} from '../../middlewares/auth.js';
 import validateId from '../../middlewares/validateId.js';
 import uploadProductImages from '../../middlewares/uploadProductImages.js';
 

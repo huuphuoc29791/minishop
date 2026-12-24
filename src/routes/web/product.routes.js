@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import {Router} from 'express';
 import * as productController from '../../controllers/web/product.controller.js';
 import validateId from '../../middlewares/validateId.js';
 

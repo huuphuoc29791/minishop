@@ -2,69 +2,69 @@
     Cần truyền vào: action, submitLabel, values, errors. withImages: có ô chọn ảnh hay không %>
 <form action="<%= action %>" method="POST" <%- locals.withImages ? 'enctype="multipart/form-data"' : '' %>
       class="col-lg-6" novalidate>
-  <div class="mb-3">
-    <label for="name" class="form-label">Tên sản phẩm</label>
-    <input type="text" id="name" name="name" value="<%= values.name ?? '' %>"
-           class="form-control <%= errors.name ? 'is-invalid' : '' %>">
-    <div class="invalid-feedback"><%= errors.name %></div>
-  </div>
-  <div class="row">
-    <div class="col mb-3">
-      <label for="price" class="form-label">Giá (₫)</label>
-      <input type="number" id="price" name="price" value="<%= values.price ?? '' %>"
-             class="form-control <%= errors.price ? 'is-invalid' : '' %>">
-      <div class="invalid-feedback"><%= errors.price %></div>
-    </div>
-    <div class="col mb-3">
-      <label for="stock" class="form-label">Tồn kho</label>
-      <input type="number" id="stock" name="stock" value="<%= values.stock ?? 0 %>"
-             class="form-control <%= errors.stock ? 'is-invalid' : '' %>">
-      <div class="invalid-feedback"><%= errors.stock %></div>
-    </div>
-  </div>
-  <div class="mb-3">
-    <label for="category" class="form-label">Danh mục</label>
-    <select id="category" name="category" class="form-select <%= errors.category ? 'is-invalid' : '' %>">
-      <option value="">-- Chọn danh mục --</option>
-      <% categories.forEach((category) => { %>
-        <%# values.category có thể là ObjectId hoặc chuỗi → đổi về chuỗi để so sánh %>
-        <option value="<%= category.id %>" <%= String(values.category) === category.id ? 'selected' : '' %>>
-          <%= category.name %>
-        </option>
-      <% }) %>
-    </select>
-    <div class="invalid-feedback"><%= errors.category %></div>
-  </div>
-  <div class="mb-3">
-    <label for="description" class="form-label">Mô tả</label>
-    <textarea id="description" name="description" rows="3"
-              class="form-control <%= errors.description ? 'is-invalid' : '' %>"><%= values.description ?? '' %></textarea>
-    <div class="invalid-feedback"><%= errors.description %></div>
-  </div>
-  <div class="form-check mb-3">
-    <input type="checkbox" id="isActive" name="isActive" class="form-check-input"
-           <%= (values.isActive ?? true) ? 'checked' : '' %>>
-    <label for="isActive" class="form-check-label">Đang bán (bỏ chọn để ẩn khỏi trang khách hàng)</label>
-  </div>
-  <% if (locals.withImages) { %>
-    <% if (locals.currentImages?.length > 0) { %>
-      <p class="mb-1">Ảnh hiện tại (chọn ảnh mới bên dưới sẽ thay toàn bộ)</p>
-      <div class="d-flex gap-2 mb-3">
-        <% currentImages.forEach((image) => { %>
-          <img src="<%= image %>" class="border rounded product-gallery" alt="">
-        <% }) %>
-      </div>
-    <% } %>
-    <%# Đặt ô chọn file SAU các ô khác để Multer đọc xong req.body trước khi gặp file %>
     <div class="mb-3">
-      <label for="images" class="form-label">Ảnh sản phẩm</label>
-      <input type="file" id="images" name="images" multiple
-             accept="image/jpeg,image/png,image/webp"
-             class="form-control <%= errors.images ? 'is-invalid' : '' %>">
-      <div class="form-text">Tối đa 5 ảnh JPG, PNG, WebP; mỗi ảnh tối đa 2MB. Ảnh đầu tiên là ảnh đại diện.</div>
-      <div class="invalid-feedback"><%= errors.images %></div>
+        <label for="name" class="form-label">Tên sản phẩm</label>
+        <input type="text" id="name" name="name" value="<%= values.name ?? '' %>"
+               class="form-control <%= errors.name ? 'is-invalid' : '' %>">
+        <div class="invalid-feedback"><%= errors.name %></div>
     </div>
-  <% } %>
-  <button type="submit" class="btn btn-primary"><%= submitLabel %></button>
-  <a href="/admin/products" class="btn btn-secondary">Hủy</a>
+    <div class="row">
+        <div class="col mb-3">
+            <label for="price" class="form-label">Giá (₫)</label>
+            <input type="number" id="price" name="price" value="<%= values.price ?? '' %>"
+                   class="form-control <%= errors.price ? 'is-invalid' : '' %>">
+            <div class="invalid-feedback"><%= errors.price %></div>
+        </div>
+        <div class="col mb-3">
+            <label for="stock" class="form-label">Tồn kho</label>
+            <input type="number" id="stock" name="stock" value="<%= values.stock ?? 0 %>"
+                   class="form-control <%= errors.stock ? 'is-invalid' : '' %>">
+            <div class="invalid-feedback"><%= errors.stock %></div>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label for="category" class="form-label">Danh mục</label>
+        <select id="category" name="category" class="form-select <%= errors.category ? 'is-invalid' : '' %>">
+            <option value="">-- Chọn danh mục --</option>
+            <% categories.forEach((category) => { %>
+                <%# values.category có thể là ObjectId hoặc chuỗi → đổi về chuỗi để so sánh %>
+                <option value="<%= category.id %>" <%= String(values.category) === category.id ? 'selected' : '' %>>
+                    <%= category.name %>
+                </option>
+            <% }) %>
+        </select>
+        <div class="invalid-feedback"><%= errors.category %></div>
+    </div>
+    <div class="mb-3">
+        <label for="description" class="form-label">Mô tả</label>
+        <textarea id="description" name="description" rows="3"
+                  class="form-control <%= errors.description ? 'is-invalid' : '' %>"><%= values.description ?? '' %></textarea>
+        <div class="invalid-feedback"><%= errors.description %></div>
+    </div>
+    <div class="form-check mb-3">
+        <input type="checkbox" id="isActive" name="isActive" class="form-check-input"
+                <%= (values.isActive ?? true) ? 'checked' : '' %>>
+        <label for="isActive" class="form-check-label">Đang bán (bỏ chọn để ẩn khỏi trang khách hàng)</label>
+    </div>
+    <% if (locals.withImages) { %>
+        <% if (locals.currentImages?.length > 0) { %>
+            <p class="mb-1">Ảnh hiện tại (chọn ảnh mới bên dưới sẽ thay toàn bộ)</p>
+            <div class="d-flex gap-2 mb-3">
+                <% currentImages.forEach((image) => { %>
+                    <img src="<%= image %>" class="border rounded product-gallery" alt="">
+                <% }) %>
+            </div>
+        <% } %>
+        <%# Đặt ô chọn file SAU các ô khác để Multer đọc xong req.body trước khi gặp file %>
+        <div class="mb-3">
+            <label for="images" class="form-label">Ảnh sản phẩm</label>
+            <input type="file" id="images" name="images" multiple
+                   accept="image/jpeg,image/png,image/webp"
+                   class="form-control <%= errors.images ? 'is-invalid' : '' %>">
+            <div class="form-text">Tối đa 5 ảnh JPG, PNG, WebP; mỗi ảnh tối đa 2MB. Ảnh đầu tiên là ảnh đại diện.</div>
+            <div class="invalid-feedback"><%= errors.images %></div>
+        </div>
+    <% } %>
+    <button type="submit" class="btn btn-primary"><%= submitLabel %></button>
+    <a href="/admin/products" class="btn btn-secondary">Hủy</a>
 </form>

@@ -4,13 +4,13 @@ import User from '../../models/user.model.js';
 
 // GET /admin
 export const dashboard = async (req, res) => {
-  // countDocuments đếm ngay trong MongoDB, không tải toàn bộ document về
-  const [totalProducts, totalCategories, totalUsers] = await Promise.all([
-    Product.countDocuments(),
-    Category.countDocuments(),
-    User.countDocuments(),
-  ]);
-  res.render('admin/index', {
-    title: 'Quản trị', totalProducts, totalCategories, totalUsers,
-  });
+    // countDocuments đếm ngay trong MongoDB, không tải toàn bộ document về
+    const [totalProducts, totalCategories, totalUsers] = await Promise.all([
+        Product.countDocuments(),
+        Category.countDocuments(),
+        User.countDocuments(),
+    ]);
+    res.render('admin/index', {
+        title: 'Quản trị', totalProducts, totalCategories, totalUsers,
+    });
 };
