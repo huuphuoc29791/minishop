@@ -22,6 +22,13 @@ const errorHandler = (err, req, res, next) => {
     message = 'Lỗi máy chủ, vui lòng thử lại sau';
   }
 
+  // Lỗi có thể xảy ra TRƯỚC khi các middleware gán biến cho header.ejs
+  // (JSON sai, mất kết nối database) → gán giá trị mặc định để trang lỗi vẫn hiện
+  res.locals.currentPath ??= req.path;
+  res.locals.categories ??= [];
+  res.locals.currentUser ??= null;
+  res.locals.flash ??= null;
+
   res.status(status).render('errors/error', { title: `Lỗi ${status}`, status, message });
 };
 

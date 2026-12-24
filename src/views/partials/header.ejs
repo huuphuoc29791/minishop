@@ -28,8 +28,25 @@
           <a class="nav-link <%= currentPath === '/contact' ? 'active' : '' %>" href="/contact">Liên hệ</a>
         </li>
       </ul>
-      <a class="btn btn-outline-light btn-sm" href="/admin">Quản trị</a>
+      <%# currentUser do middleware loadCurrentUser gán; null khi chưa đăng nhập %>
+      <div class="d-flex align-items-center gap-2">
+        <% if (currentUser) { %>
+          <% if (currentUser.role === 'admin') { %>
+            <a class="btn btn-warning btn-sm" href="/admin">Quản trị</a>
+          <% } %>
+          <a class="btn btn-outline-light btn-sm" href="/users/<%= currentUser.id %>"><%= currentUser.name %></a>
+          <form action="/logout" method="POST">
+            <button type="submit" class="btn btn-outline-light btn-sm">Đăng xuất</button>
+          </form>
+        <% } else { %>
+          <a class="btn btn-outline-light btn-sm" href="/login">Đăng nhập</a>
+          <a class="btn btn-primary btn-sm" href="/register">Đăng ký</a>
+        <% } %>
+      </div>
     </div>
   </div>
 </nav>
 <main class="container flex-grow-1">
+<% if (flash) { %>
+  <div class="alert alert-<%= flash.type %>" role="alert"><%= flash.text %></div>
+<% } %>
