@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import {Router} from 'express';
 import * as homeController from '../../controllers/web/home.controller.js';
 
 const router = Router();

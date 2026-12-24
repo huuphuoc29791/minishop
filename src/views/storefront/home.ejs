@@ -2,18 +2,18 @@
 <%- include('../partials/header') %>
 
 <div class="p-5 mb-4 bg-body-tertiary rounded-3">
-  <h1 class="display-5 fw-bold">Chào mừng đến với <%= shop.name %></h1>
-  <p class="fs-5">Laptop, điện thoại và phụ kiện chính hãng. Hotline: <strong><%= shop.hotline %></strong></p>
-  <a href="/products" class="btn btn-primary btn-lg">Mua sắm ngay</a>
+    <h1 class="display-5 fw-bold">Chào mừng đến với <%= shop.name %></h1>
+    <p class="fs-5">Laptop, điện thoại và phụ kiện chính hãng. Hotline: <strong><%= shop.hotline %></strong></p>
+    <a href="/products" class="btn btn-primary btn-lg">Mua sắm ngay</a>
 </div>
 
 <h2 class="h4 mb-3">Sản phẩm nổi bật</h2>
 <div class="row g-4">
-  <% featured.forEach((product) => { %>
-    <div class="col-md-4">
-      <%- include('../partials/product-card', { product }) %>
-    </div>
-  <% }) %>
+    <% featured.forEach((product) => { %>
+        <div class="col-md-4">
+            <%- include('../partials/product-card', { product }) %>
+        </div>
+    <% }) %>
 </div>
 
 <%- include('../partials/footer') %>

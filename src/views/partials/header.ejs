@@ -1,35 +1,37 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-  <div class="container">
-    <a class="navbar-brand fw-bold" href="/"><%= shopName %></a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="mainNav">
-      <ul class="navbar-nav me-auto">
-        <li class="nav-item">
-          <a class="nav-link <%= currentPath === '/' ? 'active' : '' %>" href="/">Trang chủ</a>
-        </li>
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Sản phẩm</a>
-          <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="/products">Tất cả sản phẩm</a></li>
-            <% categories.forEach((category) => { %>
-              <li><a class="dropdown-item" href="/products?categoryId=<%= category.id %>"><%= category.name %></a></li>
-            <% }) %>
-          </ul>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link <%= currentPath.startsWith('/categories') ? 'active' : '' %>" href="/categories">Danh mục</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link <%= currentPath === '/about' ? 'active' : '' %>" href="/about">Giới thiệu</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link <%= currentPath === '/contact' ? 'active' : '' %>" href="/contact">Liên hệ</a>
-        </li>
-      </ul>
-      <a class="btn btn-outline-light btn-sm" href="/admin">Quản trị</a>
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/"><%= shopName %></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link <%= currentPath === '/' ? 'active' : '' %>" href="/">Trang chủ</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Sản phẩm</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/products">Tất cả sản phẩm</a></li>
+                        <% categories.forEach((category) => { %>
+                            <li><a class="dropdown-item"
+                                   href="/products?categoryId=<%= category.id %>"><%= category.name %></a></li>
+                        <% }) %>
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <%= currentPath.startsWith('/categories') ? 'active' : '' %>" href="/categories">Danh
+                        mục</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <%= currentPath === '/about' ? 'active' : '' %>" href="/about">Giới thiệu</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <%= currentPath === '/contact' ? 'active' : '' %>" href="/contact">Liên hệ</a>
+                </li>
+            </ul>
+            <a class="btn btn-outline-light btn-sm" href="/admin">Quản trị</a>
+        </div>
     </div>
-  </div>
 </nav>
 <main class="container flex-grow-1">
