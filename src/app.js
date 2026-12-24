@@ -1,5 +1,5 @@
 import express from 'express';
-import { PUBLIC_DIR } from './config/paths.js';
+import {PUBLIC_DIR} from './config/paths.js';
 import logger from './middlewares/logger.js';
 import notFound from './middlewares/notFound.js';
 import errorHandler from './middlewares/errorHandler.js';
@@ -14,7 +14,7 @@ const app = express();
 app.use(logger);
 app.use(express.static(PUBLIC_DIR));
 app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({extended: false}));
 
 // 2. Gắn (mount) các router theo tiền tố đường dẫn
 app.use('/', homeRouter);
