@@ -1,29 +1,28 @@
-import Product from '../../models/product.model.js';
-import Category from '../../models/category.model.js';
-import createHttpError from '../../utils/createHttpError.js';
+import * as categoryService from '../../services/category.service.js';
+import * as productService from '../../services/product.service.js';
+import {parseProductQuery} from '../../utils/productQuery.js';
+
+const PAGE_SIZE = 9;
 
 // GET /categories
 export const index = async (req, res) => {
-    const categories = await Category.find().sort({_id: 1});
-    const list = await Promise.all(
-        categories.map(async (category) => ({
-            category,
-            productCount: await Product.countDocuments({category: category._id}),
-        })),
-    );
+    const list = await categoryService.listCategories({onlyActive: true});
     res.render('storefront/categories/index', {title: 'Danh mục sản phẩm', list});
 };
 
-// GET /categories/:id
-export const show = async (req, res, next) => {
-    const category = await Category.findById(req.id);
-    if (!category) {
-        return next(createHttpError(404, 'Không tìm thấy danh mục'));
-    }
-    const products = await Product.find({category: category._id}).sort({createdAt: -1});
+// GET /categories/:id?page=...
+export const show = async (req, res) => {
+    const category = await categoryService.getCategoryById(req.id);
+    // Dùng lại listProducts: danh mục lấy từ URL, chỉ sản phẩm đang bán
+    const {products, pagination} = await productService.listProducts(
+        {...parseProductQuery(req.query), categoryId: category.id, status: 'active'},
+        PAGE_SIZE,
+    );
     res.render('storefront/categories/detail', {
         title: category.name,
         category,
         products,
+        pagination,
+        filters: {}, // link phân trang của trang này chỉ cần ?page=
     });
 };

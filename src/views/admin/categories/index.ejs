@@ -21,12 +21,12 @@
     </tr>
     </thead>
     <tbody>
-    <% list.forEach(({category, productCount}, index) => { %>
+    <% list.forEach((category, index) => { %>
         <tr>
             <td><%= index + 1 %></td>
             <td><%= category.name %></td>
             <td><code><%= category.slug %></code></td>
-            <td class="text-end"><%= productCount %></td>
+            <td class="text-end"><%= category.productCount %></td>
             <td class="text-end text-nowrap">
                 <a href="/admin/categories/<%= category.id %>/edit" class="btn btn-sm btn-outline-secondary">Sửa</a>
                 <form action="/admin/categories/<%= category.id %>?_method=DELETE" method="POST" class="d-inline"

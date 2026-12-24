@@ -1,7 +1,8 @@
-import Product from '../../models/product.model.js';
-import slugify from '../../utils/slugify.js';
+import * as productService from '../../services/product.service.js';
+import {SORT_OPTIONS, parseProductQuery} from '../../utils/productQuery.js';
 import toFormErrors from '../../utils/toFormErrors.js';
-import createHttpError from '../../utils/createHttpError.js';
+
+const PAGE_SIZE = 10;
 
 // Thông báo hiển thị sau khi chuyển hướng (Post/Redirect/Get)
 const MESSAGES = {
@@ -17,49 +18,56 @@ const pickProduct = (body) => ({
     stock: body.stock,
     category: body.category,
     description: body.description,
+    isActive: body.isActive === 'on', // checkbox không chọn → trình duyệt không gửi gì
 });
 
-// GET /admin/products
+// GET /admin/products?q=...&status=...&page=...
 export const index = async (req, res) => {
-    const products = await Product.find()
-        .populate('category', 'name') // chỉ lấy trường name của danh mục
-        .sort({createdAt: -1});
+    const filters = parseProductQuery(req.query); // giữ nguyên status đã chọn
+    const {products, pagination} = await productService.listProducts(
+        filters,
+        PAGE_SIZE,
+    );
     res.render('admin/products/index', {
         title: 'Quản lý sản phẩm',
         products,
-        message: MESSAGES[req.query.status] ?? null,
+        pagination,
+        filters,
+        sortOptions: SORT_OPTIONS,
+        message: MESSAGES[req.query.message] ?? null,
     });
 };
 
 // GET /admin/products/create
 export const create = (req, res) => {
-    res.render('admin/products/create', {title: 'Thêm sản phẩm', values: {}, errors: {}});
+    res.render('admin/products/create', {
+        title: 'Thêm sản phẩm', values: {}, errors: {},
+    });
 };
 
 // POST /admin/products
 export const store = async (req, res) => {
     const data = pickProduct(req.body);
+    const renderErrors = (errors) => res.status(422).render('admin/products/create', {
+        title: 'Thêm sản phẩm',
+        values: data,
+        errors,
+    });
+
+    if (req.uploadError) return renderErrors({images: req.uploadError});
     try {
-        // Schema kiểm tra dữ liệu: create() tự chạy validation trước khi ghi
-        await Product.create({...data, slug: slugify(String(data.name ?? ''))});
+        await productService.createProduct(data, req.files);
     } catch (err) {
         const errors = toFormErrors(err);
-        if (!errors) throw err; // lỗi khác (mất kết nối...) → errorHandler
-        return res.status(422).render('admin/products/create', {
-            title: 'Thêm sản phẩm',
-            values: req.body,
-            errors,
-        });
+        if (!errors) throw err;
+        return renderErrors(errors);
     }
-    res.redirect(303, '/admin/products?status=created');
+    res.redirect(303, '/admin/products?message=created');
 };
 
 // GET /admin/products/:id/edit
-export const edit = async (req, res, next) => {
-    const product = await Product.findById(req.id);
-    if (!product) {
-        return next(createHttpError(404, 'Không tìm thấy sản phẩm'));
-    }
+export const edit = async (req, res) => {
+    const product = await productService.getProductById(req.id);
     res.render('admin/products/edit', {
         title: 'Sửa sản phẩm',
         product,
@@ -69,35 +77,28 @@ export const edit = async (req, res, next) => {
 };
 
 // PUT /admin/products/:id
-export const update = async (req, res, next) => {
-    const product = await Product.findById(req.id);
-    if (!product) {
-        return next(createHttpError(404, 'Không tìm thấy sản phẩm'));
-    }
+export const update = async (req, res) => {
     const data = pickProduct(req.body);
+    const renderErrors = async (errors) => res.status(422).render('admin/products/edit', {
+        title: 'Sửa sản phẩm',
+        product: await productService.getProductById(req.id), // để hiện lại ảnh hiện tại
+        values: data,
+        errors,
+    });
+
+    if (req.uploadError) return renderErrors({images: req.uploadError});
     try {
-        // set() + save(): kiểm tra TOÀN BỘ document theo Schema, giống như khi tạo mới
-        product.set({...data, slug: slugify(String(data.name ?? ''))});
-        await product.save();
+        await productService.updateProduct(req.id, data, req.files);
     } catch (err) {
         const errors = toFormErrors(err);
         if (!errors) throw err;
-        return res.status(422).render('admin/products/edit', {
-            title: 'Sửa sản phẩm',
-            product,
-            values: req.body,
-            errors,
-        });
+        return renderErrors(errors);
     }
-    res.redirect(303, '/admin/products?status=updated');
+    res.redirect(303, '/admin/products?message=updated');
 };
 
 // DELETE /admin/products/:id
-export const destroy = async (req, res, next) => {
-    // Trả về document vừa xóa, hoặc null nếu không tìm thấy
-    const deleted = await Product.findByIdAndDelete(req.id);
-    if (!deleted) {
-        return next(createHttpError(404, 'Không tìm thấy sản phẩm'));
-    }
-    res.redirect(303, '/admin/products?status=deleted');
+export const destroy = async (req, res) => {
+    await productService.deleteProduct(req.id);
+    res.redirect(303, '/admin/products?message=deleted');
 };

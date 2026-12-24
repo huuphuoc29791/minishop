@@ -3,6 +3,7 @@ import * as adminController from '../../controllers/web/admin.controller.js';
 import * as productController from '../../controllers/web/admin-product.controller.js';
 import * as categoryController from '../../controllers/web/admin-category.controller.js';
 import validateId from '../../middlewares/validateId.js';
+import uploadProductImages from '../../middlewares/uploadProductImages.js';
 
 const router = Router();
 
@@ -17,9 +18,10 @@ router.get('/', adminController.dashboard);
 // CRUD sản phẩm
 router.get('/products', productController.index);
 router.get('/products/create', productController.create);
-router.post('/products', productController.store);
+router.post('/products', uploadProductImages, productController.store);
 router.get('/products/:id/edit', validateId, productController.edit);
-router.put('/products/:id', validateId, productController.update);
+// validateId đứng TRƯỚC upload: id sai thì không ghi file nào xuống đĩa
+router.put('/products/:id', validateId, uploadProductImages, productController.update);
 router.delete('/products/:id', validateId, productController.destroy);
 
 // CRUD danh mục

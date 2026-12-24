@@ -1,10 +1,12 @@
 <%- include('../../partials/head') %>
 <%- include('../../partials/header') %>
 
-<h1 class="h3 mb-4"><%= title %> <span class="text-muted fs-6">(<%= products.length %> sản phẩm)</span></h1>
+<h1 class="h3 mb-3"><%= title %> <span class="text-muted fs-6">(<%= pagination.total %> sản phẩm)</span></h1>
+
+<%- include('../../partials/product-filter', { action: '/products', showStatus: false }) %>
 
 <% if (products.length === 0) { %>
-    <div class="alert alert-info">Chưa có sản phẩm nào.</div>
+    <div class="alert alert-info">Không tìm thấy sản phẩm phù hợp. <a href="/products">Xem tất cả</a></div>
 <% } else { %>
     <div class="row g-4">
         <% products.forEach((product) => { %>
@@ -14,5 +16,7 @@
         <% }) %>
     </div>
 <% } %>
+
+<%- include('../../partials/pagination') %>
 
 <%- include('../../partials/footer') %>

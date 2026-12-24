@@ -1,29 +1,27 @@
-import {isObjectIdOrHexString} from 'mongoose';
-import Product from '../../models/product.model.js';
-import Category from '../../models/category.model.js';
-import createHttpError from '../../utils/createHttpError.js';
+import * as productService from '../../services/product.service.js';
+import {SORT_OPTIONS, parseProductQuery} from '../../utils/productQuery.js';
 
-// GET /products?categoryId=...
+const PAGE_SIZE = 9;
+
+// GET /products?q=...&categoryId=...&minPrice=...&stock=...&sort=...&page=...
 export const index = async (req, res) => {
-    const {categoryId} = req.query;
-    // Chỉ tìm danh mục khi categoryId đúng định dạng ObjectId (tránh CastError)
-    const category = isObjectIdOrHexString(categoryId)
-        ? await Category.findById(categoryId)
-        : null;
-    const filter = category ? {category: category._id} : {};
-    const products = await Product.find(filter).sort({createdAt: -1});
+    const filters = parseProductQuery(req.query);
+    filters.status = ''; // khách hàng không được chọn trạng thái
+    const {products, pagination} = await productService.listProducts(
+        {...filters, status: 'active'}, // luôn chỉ lấy sản phẩm đang bán
+        PAGE_SIZE,
+    );
     res.render('storefront/products/index', {
-        title: category ? category.name : 'Tất cả sản phẩm',
+        title: 'Sản phẩm',
         products,
+        pagination,
+        filters,
+        sortOptions: SORT_OPTIONS,
     });
 };
 
 // GET /products/:id
-export const show = async (req, res, next) => {
-    // populate: thay ObjectId trong product.category bằng document danh mục
-    const product = await Product.findById(req.id).populate('category', 'name');
-    if (!product) {
-        return next(createHttpError(404, 'Không tìm thấy sản phẩm'));
-    }
+export const show = async (req, res) => {
+    const product = await productService.getActiveProduct(req.id);
     res.render('storefront/products/detail', {title: product.name, product});
 };

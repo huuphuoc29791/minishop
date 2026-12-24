@@ -6,3 +6,23 @@
 .navbar-brand {
     letter-spacing: 1px;
 }
+
+/* Ảnh sản phẩm: khung cố định, ảnh co vừa khung, không bị méo */
+.product-thumb {
+    height: 180px;
+    object-fit: contain;
+    background: #f8f9fa;
+}
+
+.product-gallery {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+}
+
+.admin-thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    background: #fff;
+}

@@ -1,8 +1,5 @@
-import Category from '../../models/category.model.js';
-import Product from '../../models/product.model.js';
-import slugify from '../../utils/slugify.js';
+import * as categoryService from '../../services/category.service.js';
 import toFormErrors from '../../utils/toFormErrors.js';
-import createHttpError from '../../utils/createHttpError.js';
 
 const MESSAGES = {
     created: {type: 'success', text: 'Đã thêm danh mục'},
@@ -16,16 +13,9 @@ const pickCategory = (body) => ({name: body.name, description: body.description}
 
 // GET /admin/categories
 export const index = async (req, res) => {
-    const categories = await Category.find().sort({_id: 1});
-    const list = await Promise.all(
-        categories.map(async (category) => ({
-            category,
-            productCount: await Product.countDocuments({category: category._id}),
-        })),
-    );
     res.render('admin/categories/index', {
         title: 'Quản lý danh mục',
-        list,
+        list: await categoryService.listCategories(),
         message: MESSAGES[req.query.status] ?? null,
     });
 };
@@ -39,67 +29,48 @@ export const create = (req, res) => {
 export const store = async (req, res) => {
     const data = pickCategory(req.body);
     try {
-        await Category.create({...data, slug: slugify(String(data.name ?? ''))});
+        await categoryService.createCategory(data);
     } catch (err) {
         const errors = toFormErrors(err);
         if (!errors) throw err;
         return res.status(422).render('admin/categories/create', {
-            title: 'Thêm danh mục',
-            values: req.body,
-            errors,
+            title: 'Thêm danh mục', values: data, errors,
         });
     }
     res.redirect(303, '/admin/categories?status=created');
 };
 
 // GET /admin/categories/:id/edit
-export const edit = async (req, res, next) => {
-    const category = await Category.findById(req.id);
-    if (!category) {
-        return next(createHttpError(404, 'Không tìm thấy danh mục'));
-    }
+export const edit = async (req, res) => {
+    const category = await categoryService.getCategoryById(req.id);
     res.render('admin/categories/edit', {
-        title: 'Sửa danh mục',
-        category,
-        values: category,
-        errors: {},
+        title: 'Sửa danh mục', category, values: category, errors: {},
     });
 };
 
 // PUT /admin/categories/:id
-export const update = async (req, res, next) => {
-    const category = await Category.findById(req.id);
-    if (!category) {
-        return next(createHttpError(404, 'Không tìm thấy danh mục'));
-    }
+export const update = async (req, res) => {
     const data = pickCategory(req.body);
     try {
-        category.set({...data, slug: slugify(String(data.name ?? ''))});
-        // Giữ nguyên tên → slug không đổi → không bị báo trùng với chính nó
-        await category.save();
+        await categoryService.updateCategory(req.id, data);
     } catch (err) {
         const errors = toFormErrors(err);
         if (!errors) throw err;
         return res.status(422).render('admin/categories/edit', {
-            title: 'Sửa danh mục',
-            category,
-            values: req.body,
-            errors,
+            title: 'Sửa danh mục', category: {id: req.id}, values: data, errors,
         });
     }
     res.redirect(303, '/admin/categories?status=updated');
 };
 
 // DELETE /admin/categories/:id
-export const destroy = async (req, res, next) => {
-    const category = await Category.findById(req.id);
-    if (!category) {
-        return next(createHttpError(404, 'Không tìm thấy danh mục'));
-    }
-    // Không cho xóa danh mục còn sản phẩm (tránh tham chiếu tới _id không tồn tại)
-    if (await Product.exists({category: category._id})) {
+export const destroy = async (req, res) => {
+    try {
+        await categoryService.deleteCategory(req.id);
+    } catch (err) {
+        // 409: còn sản phẩm → quay về danh sách kèm thông báo; lỗi khác → errorHandler
+        if (err.status !== 409) throw err;
         return res.redirect(303, '/admin/categories?status=has-products');
     }
-    await category.deleteOne();
     res.redirect(303, '/admin/categories?status=deleted');
 };

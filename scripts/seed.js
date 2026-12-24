@@ -1,5 +1,7 @@
-// Database Seeding: xóa dữ liệu cũ và nạp dữ liệu mẫu cho MiniShop.
-// Chạy: npm run seed
+// Database Seeding (bản buổi 9): xóa dữ liệu cũ, nạp 3 danh mục và 30 sản phẩm,
+// đồng thời dọn các ảnh đã tải lên. Chạy: npm run seed
+import path from 'node:path';
+import {readdir, unlink} from 'node:fs/promises';
 import {connectDB, disconnectDB} from '../src/config/db.js';
 import Category from '../src/models/category.model.js';
 import Product from '../src/models/product.model.js';
@@ -7,14 +9,27 @@ import slugify from '../src/utils/slugify.js';
 import {categories} from './data/categories.js';
 import {products} from './data/products.js';
 
+const IMAGE_DIR = path.join(import.meta.dirname, '..', 'uploads', 'products');
+
+// Sản phẩm cũ bị xóa → ảnh của chúng thành file "mồ côi", cần dọn theo
+const clearImages = async () => {
+    try {
+        const files = await readdir(IMAGE_DIR);
+        await Promise.all(files.map((file) => unlink(path.join(IMAGE_DIR, file))));
+    } catch (err) {
+        if (err.code !== 'ENOENT') throw err; // ENOENT: chưa từng tải ảnh nào
+    }
+};
+
 const seed = async () => {
     await connectDB();
 
     // 1. Xóa dữ liệu cũ (xóa sản phẩm trước vì sản phẩm tham chiếu danh mục)
     await Product.deleteMany({});
     await Category.deleteMany({});
+    await clearImages();
 
-    // 2. Tạo danh mục; insertMany vẫn kiểm tra dữ liệu theo Schema
+    // 2. Tạo danh mục
     const createdCategories = await Category.insertMany(
         categories.map((c) => ({...c, slug: slugify(c.name)})),
     );

@@ -1,0 +1,70 @@
+<%# Form lọc dùng chung cho trang khách hàng và quản trị.
+    Cần: action, showStatus, filters, sortOptions (categories có sẵn từ setLocals) %>
+<form action="<%= action %>" method="GET" class="row g-2 align-items-end bg-body-tertiary rounded p-3 mb-4">
+    <div class="col-md-4">
+        <label for="q" class="form-label small mb-1">Từ khóa</label>
+        <input type="search" id="q" name="q" value="<%= filters.q %>" maxlength="100"
+               class="form-control form-control-sm" placeholder="Tên sản phẩm">
+    </div>
+    <div class="col-md-2">
+        <label for="categoryId" class="form-label small mb-1">Danh mục</label>
+        <select id="categoryId" name="categoryId" class="form-select form-select-sm">
+            <option value="">Tất cả</option>
+            <% categories.forEach((category) => { %>
+                <option value="<%= category.id %>" <%= filters.categoryId === category.id ? 'selected' : '' %>>
+                    <%= category.name %>
+                </option>
+            <% }) %>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label for="minPrice" class="form-label small mb-1">Giá từ</label>
+        <input type="number" id="minPrice" name="minPrice" value="<%= filters.minPrice ?? '' %>" min="0"
+               class="form-control form-control-sm">
+    </div>
+    <div class="col-md-2">
+        <label for="maxPrice" class="form-label small mb-1">Đến</label>
+        <input type="number" id="maxPrice" name="maxPrice" value="<%= filters.maxPrice ?? '' %>" min="0"
+               class="form-control form-control-sm">
+    </div>
+    <div class="col-md-2">
+        <label for="stock" class="form-label small mb-1">Tồn kho</label>
+        <select id="stock" name="stock" class="form-select form-select-sm">
+            <option value="">Tất cả</option>
+            <option value="in" <%= filters.stock === 'in' ? 'selected' : '' %>>
+                Còn hàng
+            </option>
+            <option value="out" <%= filters.stock === 'out' ? 'selected' : '' %>>
+                Hết hàng
+            </option>
+        </select>
+    </div>
+    <% if (showStatus) { %>
+        <div class="col-md-2">
+            <label for="status" class="form-label small mb-1">Trạng thái</label>
+            <select id="status" name="status" class="form-select form-select-sm">
+                <option value="">Tất cả</option>
+                <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>
+                    Đang bán
+                </option>
+                <option value="hidden" <%= filters.status === 'hidden' ? 'selected' : '' %>>
+                    Đang ẩn
+                </option>
+            </select>
+        </div>
+    <% } %>
+    <div class="col-md-3">
+        <label for="sort" class="form-label small mb-1">Sắp xếp</label>
+        <select id="sort" name="sort" class="form-select form-select-sm">
+            <% Object.entries(sortOptions).forEach(([key, option]) => { %>
+                <option value="<%= key %>" <%= filters.sort === key ? 'selected' : '' %>>
+                    <%= option.label %>
+                </option>
+            <% }) %>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-primary btn-sm">Lọc</button>
+        <a href="<%= action %>" class="btn btn-outline-secondary btn-sm">Xóa bộ lọc</a>
+    </div>
+</form>

@@ -11,8 +11,17 @@
     </ol>
 </nav>
 
-<div class="row">
-    <div class="col-md-8">
+<div class="row g-4">
+    <div class="col-md-5">
+        <%# thumbnail, inStock là virtual khai báo trong Model %>
+        <img src="<%= product.thumbnail %>" class="img-fluid border rounded" alt="<%= product.name %>">
+        <div class="d-flex gap-2 mt-2">
+            <% product.images.slice(1).forEach((image) => { %>
+                <a href="<%= image %>"><img src="<%= image %>" class="border rounded product-gallery" alt=""></a>
+            <% }) %>
+        </div>
+    </div>
+    <div class="col-md-7">
         <h1 class="h2"><%= product.name %></h1>
         <p class="fs-3 text-danger fw-bold"><%= formatPrice(product.price) %></p>
         <p><%= product.description %></p>
@@ -27,7 +36,7 @@
                 <% }) %>
             </table>
         <% } %>
-        <% if (product.stock > 0) { %>
+        <% if (product.inStock) { %>
             <p class="text-success">Còn <%= product.stock %> sản phẩm</p>
             <button class="btn btn-success" disabled>Thêm vào giỏ (buổi 11)</button>
         <% } else { %>
