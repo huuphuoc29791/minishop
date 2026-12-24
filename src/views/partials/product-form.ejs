@@ -22,16 +22,17 @@
         </div>
     </div>
     <div class="mb-3">
-        <label for="categoryId" class="form-label">Danh mục</label>
-        <select id="categoryId" name="categoryId" class="form-select <%= errors.categoryId ? 'is-invalid' : '' %>">
+        <label for="category" class="form-label">Danh mục</label>
+        <select id="category" name="category" class="form-select <%= errors.category ? 'is-invalid' : '' %>">
             <option value="">-- Chọn danh mục --</option>
             <% categories.forEach((category) => { %>
-                <option value="<%= category.id %>" <%= Number(values.categoryId) === category.id ? 'selected' : '' %>>
+                <%# values.category có thể là ObjectId hoặc chuỗi → đổi về chuỗi để so sánh %>
+                <option value="<%= category.id %>" <%= String(values.category) === category.id ? 'selected' : '' %>>
                     <%= category.name %>
                 </option>
             <% }) %>
         </select>
-        <div class="invalid-feedback"><%= errors.categoryId %></div>
+        <div class="invalid-feedback"><%= errors.category %></div>
     </div>
     <div class="mb-3">
         <label for="description" class="form-label">Mô tả</label>

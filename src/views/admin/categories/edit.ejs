@@ -1,7 +1,7 @@
 <%- include('../../partials/head') %>
 <%- include('../../partials/header') %>
 
-<h1 class="h3 mb-3">Sửa danh mục #<%= category.id %></h1>
+<h1 class="h3 mb-3">Sửa danh mục</h1>
 <%- include('../../partials/category-form', {
 action: `/admin/categories/${category.id}?_method=PUT`,
 submitLabel: 'Cập nhật',

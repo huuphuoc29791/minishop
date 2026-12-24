@@ -1,6 +1,7 @@
-import CategoryModel from '../../models/category.model.js';
-import ProductModel from '../../models/product.model.js';
-import validateCategory from '../../validators/category.validator.js';
+import Category from '../../models/category.model.js';
+import Product from '../../models/product.model.js';
+import slugify from '../../utils/slugify.js';
+import toFormErrors from '../../utils/toFormErrors.js';
 import createHttpError from '../../utils/createHttpError.js';
 
 const MESSAGES = {
@@ -10,11 +11,17 @@ const MESSAGES = {
     'has-products': {type: 'danger', text: 'Không thể xóa danh mục đang có sản phẩm'},
 };
 
+// Allowlist các trường của form danh mục
+const pickCategory = (body) => ({name: body.name, description: body.description});
+
 // GET /admin/categories
 export const index = async (req, res) => {
-    const categories = await CategoryModel.findAll();
+    const categories = await Category.find().sort({_id: 1});
     const list = await Promise.all(
-        categories.map(async (c) => ({...c, productCount: await ProductModel.countByCategory(c.id)})),
+        categories.map(async (category) => ({
+            category,
+            productCount: await Product.countDocuments({category: category._id}),
+        })),
     );
     res.render('admin/categories/index', {
         title: 'Quản lý danh mục',
@@ -30,35 +37,49 @@ export const create = (req, res) => {
 
 // POST /admin/categories
 export const store = async (req, res) => {
-    const {errors, data} = validateCategory(req.body, await CategoryModel.findAll());
-    if (Object.keys(errors).length > 0) {
+    const data = pickCategory(req.body);
+    try {
+        await Category.create({...data, slug: slugify(String(data.name ?? ''))});
+    } catch (err) {
+        const errors = toFormErrors(err);
+        if (!errors) throw err;
         return res.status(422).render('admin/categories/create', {
             title: 'Thêm danh mục',
             values: req.body,
             errors,
         });
     }
-    await CategoryModel.create(data);
     res.redirect(303, '/admin/categories?status=created');
 };
 
 // GET /admin/categories/:id/edit
 export const edit = async (req, res, next) => {
-    const category = await CategoryModel.findById(req.id);
+    const category = await Category.findById(req.id);
     if (!category) {
         return next(createHttpError(404, 'Không tìm thấy danh mục'));
     }
-    res.render('admin/categories/edit', {title: 'Sửa danh mục', category, values: category, errors: {}});
+    res.render('admin/categories/edit', {
+        title: 'Sửa danh mục',
+        category,
+        values: category,
+        errors: {},
+    });
 };
 
 // PUT /admin/categories/:id
 export const update = async (req, res, next) => {
-    const category = await CategoryModel.findById(req.id);
+    const category = await Category.findById(req.id);
     if (!category) {
         return next(createHttpError(404, 'Không tìm thấy danh mục'));
     }
-    const {errors, data} = validateCategory(req.body, await CategoryModel.findAll(), category.id);
-    if (Object.keys(errors).length > 0) {
+    const data = pickCategory(req.body);
+    try {
+        category.set({...data, slug: slugify(String(data.name ?? ''))});
+        // Giữ nguyên tên → slug không đổi → không bị báo trùng với chính nó
+        await category.save();
+    } catch (err) {
+        const errors = toFormErrors(err);
+        if (!errors) throw err;
         return res.status(422).render('admin/categories/edit', {
             title: 'Sửa danh mục',
             category,
@@ -66,20 +87,19 @@ export const update = async (req, res, next) => {
             errors,
         });
     }
-    await CategoryModel.update(category.id, data);
     res.redirect(303, '/admin/categories?status=updated');
 };
 
 // DELETE /admin/categories/:id
 export const destroy = async (req, res, next) => {
-    const category = await CategoryModel.findById(req.id);
+    const category = await Category.findById(req.id);
     if (!category) {
         return next(createHttpError(404, 'Không tìm thấy danh mục'));
     }
-    // Không cho xóa danh mục còn sản phẩm (tránh sản phẩm "mồ côi")
-    if ((await ProductModel.countByCategory(category.id)) > 0) {
+    // Không cho xóa danh mục còn sản phẩm (tránh tham chiếu tới _id không tồn tại)
+    if (await Product.exists({category: category._id})) {
         return res.redirect(303, '/admin/categories?status=has-products');
     }
-    await CategoryModel.remove(category.id);
+    await category.deleteOne();
     res.redirect(303, '/admin/categories?status=deleted');
 };

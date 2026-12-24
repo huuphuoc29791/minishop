@@ -3,14 +3,14 @@
 
 <h1 class="h3 mb-4"><%= title %></h1>
 <div class="row g-4">
-    <% list.forEach((category) => { %>
+    <% list.forEach(({category, productCount}) => { %>
         <div class="col-md-4">
             <div class="card h-100">
                 <div class="card-body">
                     <h5 class="card-title"><%= category.name %></h5>
                     <p class="card-text"><%= category.description %></p>
                     <a href="/categories/<%= category.id %>" class="btn btn-outline-primary btn-sm">
-                        Xem <%= category.productCount %> sản phẩm
+                        Xem <%= productCount %> sản phẩm
                     </a>
                 </div>
             </div>

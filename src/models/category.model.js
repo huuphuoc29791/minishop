@@ -1,32 +1,28 @@
-import {categories} from '../data/categories.js';
-import slugify from '../utils/slugify.js';
+import {Schema, model} from 'mongoose';
 
-let nextId = Math.max(0, ...categories.map((c) => c.id)) + 1;
-
-const CategoryModel = {
-    findAll: async () => [...categories],
-
-    findById: async (id) => categories.find((c) => c.id === id) ?? null,
-
-    create: async (data) => {
-        const category = {id: nextId++, slug: slugify(data.name), ...data};
-        categories.push(category);
-        return category;
+// Schema: mô tả cấu trúc và luật kiểm tra của MỘT document trong collection
+const categorySchema = new Schema(
+    {
+        name: {
+            type: String,
+            required: [true, 'Vui lòng nhập tên danh mục'],
+            trim: true,
+            minlength: [2, 'Tên danh mục phải từ 2 đến 50 ký tự'],
+            maxlength: [50, 'Tên danh mục phải từ 2 đến 50 ký tự'],
+        },
+        // slug tạo từ name; unique → MongoDB không cho 2 danh mục trùng slug
+        slug: {type: String, unique: true, lowercase: true, trim: true},
+        description: {
+            type: String,
+            trim: true,
+            maxlength: [255, 'Mô tả tối đa 255 ký tự'],
+            default: '',
+        },
     },
+    {timestamps: true}, // tự thêm createdAt, updatedAt
+);
 
-    update: async (id, data) => {
-        const category = categories.find((c) => c.id === id);
-        if (!category) return null;
-        Object.assign(category, data, {slug: slugify(data.name)});
-        return category;
-    },
+// Model 'Category' ↔ collection 'categories' (Mongoose tự chuyển số nhiều, chữ thường)
+const Category = model('Category', categorySchema);
 
-    remove: async (id) => {
-        const index = categories.findIndex((c) => c.id === id);
-        if (index === -1) return false;
-        categories.splice(index, 1);
-        return true;
-    },
-};
-
-export default CategoryModel;
+export default Category;

@@ -1,7 +1,7 @@
 import path from 'node:path';
 import {readFile} from 'node:fs/promises';
 import {DATA_DIR} from '../../config/paths.js';
-import ProductModel from '../../models/product.model.js';
+import Product from '../../models/product.model.js';
 
 const readShopInfo = async () => {
     const text = await readFile(path.join(DATA_DIR, 'shop-info.json'), 'utf-8');
@@ -10,8 +10,11 @@ const readShopInfo = async () => {
 
 // GET /
 export const index = async (req, res) => {
-    const [shop, products] = await Promise.all([readShopInfo(), ProductModel.findAll()]);
-    const featured = products.filter((p) => p.stock > 0).slice(0, 3);
+    const [shop, featured] = await Promise.all([
+        readShopInfo(),
+        // 3 sản phẩm còn hàng, mới nhất trước
+        Product.find({stock: {$gt: 0}}).sort({createdAt: -1}).limit(3),
+    ]);
     res.render('storefront/home', {title: 'Trang chủ', shop, featured});
 };
 
