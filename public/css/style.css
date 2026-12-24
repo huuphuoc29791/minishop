@@ -1,8 +1,8 @@
 /* CSS riêng của MiniShop, ghi đè hoặc bổ sung cho Bootstrap */
 .card-title {
-  min-height: 3rem;
+    min-height: 3rem;
 }
 
 .navbar-brand {
-  letter-spacing: 1px;
+    letter-spacing: 1px;
 }

@@ -1,45 +1,45 @@
 <%# Form dùng chung cho Thêm và Sửa sản phẩm.
     Cần truyền vào: action, submitLabel, values, errors %>
 <form action="<%= action %>" method="POST" class="col-lg-6" novalidate>
-  <div class="mb-3">
-    <label for="name" class="form-label">Tên sản phẩm</label>
-    <input type="text" id="name" name="name" value="<%= values.name ?? '' %>"
-           class="form-control <%= errors.name ? 'is-invalid' : '' %>">
-    <div class="invalid-feedback"><%= errors.name %></div>
-  </div>
-  <div class="row">
-    <div class="col mb-3">
-      <label for="price" class="form-label">Giá (₫)</label>
-      <input type="number" id="price" name="price" value="<%= values.price ?? '' %>"
-             class="form-control <%= errors.price ? 'is-invalid' : '' %>">
-      <div class="invalid-feedback"><%= errors.price %></div>
+    <div class="mb-3">
+        <label for="name" class="form-label">Tên sản phẩm</label>
+        <input type="text" id="name" name="name" value="<%= values.name ?? '' %>"
+               class="form-control <%= errors.name ? 'is-invalid' : '' %>">
+        <div class="invalid-feedback"><%= errors.name %></div>
     </div>
-    <div class="col mb-3">
-      <label for="stock" class="form-label">Tồn kho</label>
-      <input type="number" id="stock" name="stock" value="<%= values.stock ?? 0 %>"
-             class="form-control <%= errors.stock ? 'is-invalid' : '' %>">
-      <div class="invalid-feedback"><%= errors.stock %></div>
+    <div class="row">
+        <div class="col mb-3">
+            <label for="price" class="form-label">Giá (₫)</label>
+            <input type="number" id="price" name="price" value="<%= values.price ?? '' %>"
+                   class="form-control <%= errors.price ? 'is-invalid' : '' %>">
+            <div class="invalid-feedback"><%= errors.price %></div>
+        </div>
+        <div class="col mb-3">
+            <label for="stock" class="form-label">Tồn kho</label>
+            <input type="number" id="stock" name="stock" value="<%= values.stock ?? 0 %>"
+                   class="form-control <%= errors.stock ? 'is-invalid' : '' %>">
+            <div class="invalid-feedback"><%= errors.stock %></div>
+        </div>
     </div>
-  </div>
-  <div class="mb-3">
-    <label for="category" class="form-label">Danh mục</label>
-    <select id="category" name="category" class="form-select <%= errors.category ? 'is-invalid' : '' %>">
-      <option value="">-- Chọn danh mục --</option>
-      <% categories.forEach((category) => { %>
-        <%# values.category có thể là ObjectId hoặc chuỗi → đổi về chuỗi để so sánh %>
-        <option value="<%= category.id %>" <%= String(values.category) === category.id ? 'selected' : '' %>>
-          <%= category.name %>
-        </option>
-      <% }) %>
-    </select>
-    <div class="invalid-feedback"><%= errors.category %></div>
-  </div>
-  <div class="mb-3">
-    <label for="description" class="form-label">Mô tả</label>
-    <textarea id="description" name="description" rows="3"
-              class="form-control <%= errors.description ? 'is-invalid' : '' %>"><%= values.description ?? '' %></textarea>
-    <div class="invalid-feedback"><%= errors.description %></div>
-  </div>
-  <button type="submit" class="btn btn-primary"><%= submitLabel %></button>
-  <a href="/admin/products" class="btn btn-secondary">Hủy</a>
+    <div class="mb-3">
+        <label for="category" class="form-label">Danh mục</label>
+        <select id="category" name="category" class="form-select <%= errors.category ? 'is-invalid' : '' %>">
+            <option value="">-- Chọn danh mục --</option>
+            <% categories.forEach((category) => { %>
+                <%# values.category có thể là ObjectId hoặc chuỗi → đổi về chuỗi để so sánh %>
+                <option value="<%= category.id %>" <%= String(values.category) === category.id ? 'selected' : '' %>>
+                    <%= category.name %>
+                </option>
+            <% }) %>
+        </select>
+        <div class="invalid-feedback"><%= errors.category %></div>
+    </div>
+    <div class="mb-3">
+        <label for="description" class="form-label">Mô tả</label>
+        <textarea id="description" name="description" rows="3"
+                  class="form-control <%= errors.description ? 'is-invalid' : '' %>"><%= values.description ?? '' %></textarea>
+        <div class="invalid-feedback"><%= errors.description %></div>
+    </div>
+    <button type="submit" class="btn btn-primary"><%= submitLabel %></button>
+    <a href="/admin/products" class="btn btn-secondary">Hủy</a>
 </form>

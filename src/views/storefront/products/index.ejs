@@ -4,15 +4,15 @@
 <h1 class="h3 mb-4"><%= title %> <span class="text-muted fs-6">(<%= products.length %> sản phẩm)</span></h1>
 
 <% if (products.length === 0) { %>
-  <div class="alert alert-info">Chưa có sản phẩm nào.</div>
+    <div class="alert alert-info">Chưa có sản phẩm nào.</div>
 <% } else { %>
-  <div class="row g-4">
-    <% products.forEach((product) => { %>
-      <div class="col-sm-6 col-lg-4">
-        <%- include('../../partials/product-card', { product }) %>
-      </div>
-    <% }) %>
-  </div>
+    <div class="row g-4">
+        <% products.forEach((product) => { %>
+            <div class="col-sm-6 col-lg-4">
+                <%- include('../../partials/product-card', { product }) %>
+            </div>
+        <% }) %>
+    </div>
 <% } %>
 
 <%- include('../../partials/footer') %>

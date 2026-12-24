@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import {Router} from 'express';
 import * as adminController from '../../controllers/web/admin.controller.js';
 import * as productController from '../../controllers/web/admin-product.controller.js';
 import * as categoryController from '../../controllers/web/admin-category.controller.js';
@@ -8,8 +8,8 @@ const router = Router();
 
 // Router-level middleware (buổi 10 sẽ kiểm tra đăng nhập Admin tại đây)
 router.use((req, res, next) => {
-  console.log('→ Đang vào khu vực quản trị');
-  next();
+    console.log('→ Đang vào khu vực quản trị');
+    next();
 });
 
 router.get('/', adminController.dashboard);
