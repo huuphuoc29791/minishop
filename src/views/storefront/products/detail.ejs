@@ -38,7 +38,16 @@
         <% } %>
         <% if (product.inStock) { %>
             <p class="text-success">Còn <%= product.stock %> sản phẩm</p>
-            <button class="btn btn-success" disabled>Thêm vào giỏ (buổi 11)</button>
+            <% if (currentUser?.role === 'customer') { %>
+                <form action="/cart/<%= product.id %>" method="POST" class="d-flex gap-2">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+                    <input type="number" name="quantity" value="1" min="1" max="10"
+                           class="form-control quantity-input" aria-label="Số lượng">
+                    <button type="submit" class="btn btn-success">Thêm vào giỏ</button>
+                </form>
+            <% } else if (!currentUser) { %>
+                <a href="/login" class="btn btn-success">Đăng nhập để mua hàng</a>
+            <% } %>
         <% } else { %>
             <p class="text-secondary">Tạm hết hàng</p>
         <% } %>

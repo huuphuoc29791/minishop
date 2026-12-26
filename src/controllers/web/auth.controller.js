@@ -3,9 +3,7 @@ import {SESSION_COOKIE} from '../../config/session.js';
 import flashRedirect from '../../utils/flashRedirect.js';
 import {endSession, startSession} from '../../utils/session.js';
 import toFormErrors from '../../utils/toFormErrors.js';
-
-// Chỉ nhận chuỗi. Body JSON có thể gửi object, ví dụ { "email": { "$gt": "" } }
-const toText = (value) => (typeof value === 'string' ? value : '');
+import toText from '../../utils/toText.js';
 
 // Allowlist: không có role, nên gửi thêm role=admin cũng vô ích
 const pickRegister = (body = {}) => ({
@@ -91,7 +89,10 @@ export const changePassword = async (req, res) => {
         if (!errors) throw err;
         return res.status(422).render('auth/password', {title: 'Đổi mật khẩu', errors});
     }
-    // Tạo session mới cho thiết bị này; các thiết bị khác bị đăng xuất
+    // Tạo session mới cho thiết bị này; các thiết bị khác bị đăng xuất.
+    // Session mới trống trơn nên phải mang giỏ hàng theo
+    const {cart} = req.session;
     await startSession(req, user);
+    req.session.cart = cart;
     await flashRedirect(req, res, `/users/${user.id}`, 'Đã đổi mật khẩu');
 };

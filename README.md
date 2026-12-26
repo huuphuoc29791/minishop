@@ -4,17 +4,45 @@ Dự án xuyên suốt khóa học Backend Web Development with Node.js & Expres
 
 ## Cách chạy
 
-Yêu cầu: Node.js 20.6 trở lên (dùng `--env-file`), MongoDB đang chạy trên máy.
+Yêu cầu: Node.js 22 trở lên (Helmet 9 cần), MongoDB đang chạy trên máy dạng **Replica Set** (đặt hàng dùng Transaction, xem bên dưới).
 
 ```bash
 npm install
 cp .env.example .env   # sửa MONGODB_URI nếu cần, điền SESSION_SECRET (xem bên dưới)
 npm run seed           # xóa và nạp lại 3 danh mục, 30 sản phẩm vào database minishop_app
 npm run seed:users     # xóa mọi tài khoản và nạp lại 4 tài khoản mẫu
+npm run seed:orders    # xóa mọi đơn hàng và nạp lại 24 đơn mẫu (chạy sau 2 lệnh trên)
 npm run dev
 ```
 
 Mở http://localhost:3000
+
+### Bật Replica Set
+
+Transaction chỉ chạy trên Replica Set. Kiểm tra trong `mongosh`:
+
+```js
+rs.status().members[0].stateStr   // 'PRIMARY' là đạt
+```
+
+Nếu báo `not running with --replSet`, làm một lần duy nhất (dữ liệu cũ vẫn giữ nguyên):
+
+1. Mở file cấu hình: macOS là `/opt/homebrew/etc/mongod.conf` (chip Apple) hoặc `/usr/local/etc/mongod.conf` (Intel); Windows là `mongod.cfg` trong thư mục `bin` của MongoDB.
+2. Thêm vào cuối file:
+
+   ```yaml
+   replication:
+     replSetName: rs0
+   ```
+
+3. Khởi động lại MongoDB (macOS: `brew services restart <tên trong brew services list>`; Windows: **Restart** dịch vụ **MongoDB Server**).
+4. Chạy trong `mongosh`:
+
+   ```js
+   rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] })
+   ```
+
+`MONGODB_URI` không phải đổi. MongoDB Atlas luôn là Replica Set. Chưa bật thì các trang khác vẫn chạy, riêng đặt hàng và hủy đơn báo lỗi 500.
 
 ### Tạo `SESSION_SECRET`
 
@@ -45,31 +73,37 @@ Chỉ dùng khi học trên máy cá nhân, tạo bằng `npm run seed:users`.
 | `npm start` | Chạy server |
 | `npm run seed` | Nạp lại dữ liệu mẫu (**xóa** dữ liệu cũ và ảnh đã tải lên) |
 | `npm run seed:users` | Nạp lại tài khoản mẫu (**xóa** mọi tài khoản, không đụng sản phẩm và danh mục) |
+| `npm run seed:orders` | Nạp lại 24 đơn hàng mẫu của An và Bình (**xóa** mọi đơn hàng, không đụng tồn kho) |
 | `node --env-file=.env demos/01-crud.js` | Chạy các demo Mongoose trong `demos/` |
 | `node demos/06-hashing.js` | Demo Encoding, Encryption, Hashing, bcrypt (không cần MongoDB) |
+| `node --env-file=.env demos/07-last-item.js` | Demo hai khách cùng mua chiếc cuối cùng (cần Replica Set) |
+| `node --env-file=.env demos/08-nosql-injection.js` | Demo NoSQL Injection và cách chặn |
+| `node demos/09-attacker.js` | Trang giả mạo tại http://localhost:4000 để thử CSRF trên máy mình |
 
 File `.env` và thư mục `uploads/` không đưa lên Git; `.env.example` là bản mẫu.
 
-## Cấu trúc thư mục (buổi 10)
+## Cấu trúc thư mục (buổi 11)
 
 ```text
 minishop/
-├── public/                    (css/style.css, images/no-image.svg; Bootstrap phục vụ tại /vendor/bootstrap)
+├── public/                    (css/style.css, js/confirm.js, images/no-image.svg; Bootstrap phục vụ tại /vendor/bootstrap)
 ├── src/
 │   ├── config/                (paths, env: đọc biến môi trường, db: kết nối MongoDB, session)
-│   ├── controllers/web/       (home, product, category, auth, user, admin, admin-product, admin-category, admin-user)
+│   ├── controllers/web/       (home, product, category, auth, user, cart, order,
+│   │                           admin, admin-product, admin-category, admin-user, admin-order)
 │   ├── data/shop-info.json    (thông tin cửa hàng)
 │   ├── middlewares/           (logger, notFound, errorHandler, validateId, setLocals, uploadProductImages,
-│   │                           loadFlash, loadCurrentUser, auth: requireAuth, requireGuest, requireRole, requireSelfOrAdmin)
-│   ├── models/                (Mongoose: product.model, category.model, user.model)
-│   ├── routes/web/            (home, product, category, auth, user, admin)
-│   ├── services/              (product, category, auth, user: logic nghiệp vụ)
+│   │                           loadFlash, loadCurrentUser, auth: requireAuth, requireGuest, requireRole, requireSelfOrAdmin,
+│   │                           securityHeaders: Helmet và CSP, csrf, rateLimit)
+│   ├── models/                (Mongoose: product.model, category.model, user.model, order.model)
+│   ├── routes/web/            (home, product, category, auth, user, cart, order, admin)
+│   ├── services/              (product, category, auth, user, cart, order: logic nghiệp vụ)
 │   ├── utils/                 (createHttpError, createFormError, toFormErrors, slugify, productQuery, pageUrl,
-│   │                           productImages, password, session, flashRedirect)
+│   │                           productImages, password, session, flashRedirect, toText, stockMessage)
 │   ├── validators/            (password.validator)
 │   ├── views/                 (EJS: partials, storefront, auth, users, admin, errors)
 │   └── app.js                 (cấu hình ứng dụng Express)
-├── scripts/                   (seed.js, seed-users.js và dữ liệu mẫu trong data/)
+├── scripts/                   (seed.js, seed-users.js, seed-orders.js và dữ liệu mẫu trong data/)
 ├── uploads/products/          (ảnh tải lên, tự tạo khi có ảnh đầu tiên, không đưa lên Git)
 ├── demos/                     (các ví dụ nhỏ trong bài)
 ├── .env.example               (mẫu biến môi trường)
@@ -128,9 +162,29 @@ Route ─▶ Middleware ─▶ Controller ─▶ Service ─▶ Model ─▶ Mon
 | `isActive` | Boolean | mặc định `true`; `false` là tài khoản bị khóa |
 | `createdAt`, `updatedAt` | Date | tự thêm (`timestamps`) |
 
+**Order** (collection `orders`)
+
+| Trường | Kiểu | Luật |
+|---|---|---|
+| `userId` | ObjectId → `User` | bắt buộc |
+| `items` | `[{ productId, productName, unitPrice, quantity }]` | ít nhất 1 món; tên và giá **tại thời điểm mua** |
+| `totalAmount` | Number | bắt buộc, server tự tính từ giá trong database |
+| `shippingAddress` | `{ fullName, phone, address }` | bắt buộc; điện thoại 10 số bắt đầu bằng 0; địa chỉ 10–200 ký tự |
+| `status` | String | `pending` (mặc định), `confirmed`, `shipping`, `delivered`, `cancelled` |
+| `checkoutId` | String | unique, sparse; mã của một lần đặt hàng, chống đặt trùng |
+| `paymentMethod` | String | `COD` |
+| `createdAt`, `updatedAt` | Date | tự thêm (`timestamps`) |
+
+```text
+pending ──▶ confirmed ──▶ shipping ──▶ delivered
+   └────────────┴──▶ cancelled (hoàn kho)
+```
+
+Giỏ hàng không có collection riêng: lưu trong session dạng `[{ productId, quantity }]`, tên và giá luôn đọc mới từ database.
+
 Session lưu trong collection `sessions` (do `connect-mongo` tạo), MongoDB tự xóa session hết hạn nhờ TTL index trên `expires`.
 
-Virtual (không lưu trong MongoDB): `inStock`, `thumbnail` của Product; `productCount` của Category (virtual populate).
+Virtual (không lưu trong MongoDB): `inStock`, `thumbnail` của Product; `productCount` của Category (virtual populate); `code` của Order.
 
 Lỗi `ValidationError`, trùng slug và trùng email (mã `11000`) hiển thị trên form (422); id sai định dạng ObjectId bị `validateId` chặn (400).
 
@@ -149,7 +203,13 @@ Lỗi `ValidationError`, trùng slug và trùng email (mã `11000`) hiển thị
 | POST | `/logout` | Đăng xuất, xóa session |
 | GET, PUT | `/password` | Đổi mật khẩu, đăng xuất các thiết bị khác (đã đăng nhập) |
 | GET | `/users/:id` | Hồ sơ tài khoản (chủ tài khoản hoặc Admin) |
-| GET | `/admin` | Trang tổng quan quản trị |
+| GET | `/cart` | Giỏ hàng (chỉ Customer) |
+| POST, PUT, DELETE | `/cart/:id` | Thêm, đổi số lượng (1–10), xóa sản phẩm `:id` trong giỏ |
+| GET | `/orders/checkout` | Trang đặt hàng |
+| POST | `/orders` | Đặt hàng: trừ kho và tạo đơn trong một Transaction |
+| GET | `/orders`, `/orders/:id` | Đơn hàng của tôi, chi tiết đơn (đơn của người khác trả về 404) |
+| PUT | `/orders/:id/cancel` | Khách hủy đơn đang chờ xác nhận, hoàn tồn kho |
+| GET | `/admin` | Trang tổng quan quản trị, có số đơn hàng và doanh thu đơn đã giao |
 | GET | `/admin/products` | Bảng quản lý sản phẩm, có tìm kiếm, lọc, sắp xếp, phân trang |
 | GET | `/admin/products/create` | Form thêm sản phẩm |
 | POST | `/admin/products` | Lưu sản phẩm mới, kèm tối đa 5 ảnh |
@@ -164,6 +224,9 @@ Lỗi `ValidationError`, trùng slug và trùng email (mã `11000`) hiển thị
 | DELETE | `/admin/categories/:id` | Xóa danh mục (không xóa được nếu còn sản phẩm) |
 | GET | `/admin/users` | Danh sách người dùng |
 | PUT | `/admin/users/:id/status` | Khóa, mở khóa tài khoản (không tự khóa được mình) |
+| GET | `/admin/orders` | Danh sách đơn hàng, lọc `?status=`, phân trang `?page=` |
+| GET | `/admin/orders/:id` | Chi tiết đơn hàng |
+| PUT | `/admin/orders/:id/status` | Chuyển trạng thái đơn; hủy đơn thì hoàn tồn kho |
 
 Form HTML gửi `PUT`, `DELETE` qua `POST ...?_method=PUT` nhờ `method-override`.
 
@@ -181,6 +244,10 @@ Cả khu vực `/admin` được khóa tại một chỗ: `router.use(requireAut
 | `POST /admin/categories`; `PUT`, `DELETE /admin/categories/:id` | 303 → `/login` | 403 | 303 |
 | `GET /admin/users` | 303 → `/login` | 403 | 200 |
 | `PUT /admin/users/:id/status` | 303 → `/login` | 403 | 303 |
+| `GET /admin/orders`, `/:id` | 303 → `/login` | 403 | 200 |
+| `PUT /admin/orders/:id/status` | 303 → `/login` | 403 | 303 |
+
+`/cart` và `/orders` chỉ dành cho Customer: Guest được chuyển tới `/login`, Admin nhận 403.
 
 ## Tham số lọc của `/products`
 
@@ -198,3 +265,25 @@ Giá trị sai được bỏ qua và dùng mặc định. `/admin/products` dùn
 ## Upload ảnh
 
 Chỉ nhận JPG, PNG, WebP; mỗi ảnh tối đa 2MB, mỗi sản phẩm tối đa 5 ảnh. Server tự đặt tên file, database chỉ lưu đường dẫn `/uploads/products/...`.
+
+## Bảo mật
+
+- **Helmet + CSP**: chỉ chạy JavaScript từ file của website, không dùng `onclick`, `onsubmit` trong HTML.
+- **CSRF Token** (`csrf-sync`): mọi form `POST` có ô ẩn `_csrf`; thiếu hoặc sai trả về 403.
+- **Rate Limiting**: 300 request mỗi phút; 10 lần sai mật khẩu trong 15 phút; 20 lần đăng ký mỗi giờ (tính theo IP).
+
+### Báo cáo kiểm tra
+
+| Rủi ro | Cách thử | Mong đợi | Kết quả thật |
+|---|---|---|---|
+| XSS | Mô tả sản phẩm là `<img src=x onerror="alert(1)">` | Hiện nguyên chữ | Đạt |
+| CSRF | Gửi `POST /orders`, `/logout`, `/cart/:id` không có token | 403 | Đạt |
+| NoSQL Injection | Gửi JSON `{"email":{"$gt":""}}` tới `/login`, kèm token hợp lệ | 401 | Đạt |
+| Dò mật khẩu | Đăng nhập sai 11 lần | Lần 11 trả về 429 | Đạt |
+| IDOR đơn hàng | Bình mở `/orders/<id đơn của An>` | 404 | Đạt |
+| Sửa giá | Thêm `totalAmount=1` khi đặt hàng | Bị bỏ qua, server tự tính | Đạt |
+| Upload sai loại | Gửi file chữ, khai báo là `a.png` | Bị từ chối | **Chưa đạt**: vẫn được nhận |
+| Mass Assignment | Đăng ký kèm `role=admin` | Vẫn là `customer` | Đạt |
+| Package | `npm audit` | `found 0 vulnerabilities` | Đạt (26/12/2026) |
+
+Điểm còn yếu: bộ lọc upload tin loại file do trình duyệt khai báo. Rủi ro thấp vì chỉ Admin được upload, server tự đặt đuôi file và gửi header `nosniff`. Muốn chặn hẳn thì kiểm tra vài byte đầu của file.

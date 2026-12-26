@@ -26,3 +26,7 @@
     object-fit: contain;
     background: #fff;
 }
+
+.quantity-input {
+    width: 80px;
+}

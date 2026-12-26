@@ -1,0 +1,37 @@
+<%# Nội dung đơn hàng, dùng chung cho khách hàng và quản trị. Cần: order %>
+<p>
+    <%- include('order-status', { status: order.status }) %>
+    Đặt lúc <%= order.createdAt.toLocaleString('vi-VN') %>
+</p>
+<p>
+    Người nhận: <strong><%= order.shippingAddress.fullName %></strong>, <%= order.shippingAddress.phone %><br>
+    Địa chỉ: <%= order.shippingAddress.address %><br>
+    Thanh toán: <%= order.paymentMethod %>
+</p>
+<table class="table">
+    <thead class="table-light">
+    <tr>
+        <th>Sản phẩm</th>
+        <th class="text-end">Đơn giá</th>
+        <th class="text-end">Số lượng</th>
+        <th class="text-end">Thành tiền</th>
+    </tr>
+    </thead>
+    <tbody>
+    <%# Tên và giá lấy từ ĐƠN HÀNG, không populate từ sản phẩm %>
+    <% order.items.forEach((item) => { %>
+        <tr>
+            <td><%= item.productName %></td>
+            <td class="text-end"><%= formatPrice(item.unitPrice) %></td>
+            <td class="text-end"><%= item.quantity %></td>
+            <td class="text-end"><%= formatPrice(item.unitPrice * item.quantity) %></td>
+        </tr>
+    <% }) %>
+    </tbody>
+    <tfoot>
+    <tr>
+        <th colspan="3" class="text-end">Tổng cộng</th>
+        <th class="text-end text-danger"><%= formatPrice(order.totalAmount) %></th>
+    </tr>
+    </tfoot>
+</table>

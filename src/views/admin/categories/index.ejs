@@ -26,7 +26,8 @@
             <td class="text-end text-nowrap">
                 <a href="/admin/categories/<%= category.id %>/edit" class="btn btn-sm btn-outline-secondary">Sửa</a>
                 <form action="/admin/categories/<%= category.id %>?_method=DELETE" method="POST" class="d-inline"
-                      onsubmit="return confirm('Xóa danh mục này?')">
+                      data-confirm="Xóa danh mục này?">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
                     <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
                 </form>
             </td>

@@ -1,0 +1,21 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/header') %>
+
+<h1 class="h3 mb-3">Đơn hàng <%= order.code %></h1>
+<p>Tài khoản đặt: <%= order.userId?.email ?? '(đã xóa)' %></p>
+<%- include('../../partials/order-detail') %>
+
+<%# Mỗi trạng thái được phép chuyển tới là một nút %>
+<% nextStatuses.forEach((status) => { %>
+    <form action="/admin/orders/<%= order.id %>/status?_method=PUT" method="POST" class="d-inline"
+          data-confirm="Chuyển đơn hàng sang: <%= orderStatus[status].label %>?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+        <input type="hidden" name="status" value="<%= status %>">
+        <button type="submit" class="btn btn-sm <%= status === 'cancelled' ? 'btn-outline-danger' : 'btn-primary' %>">
+            <%= orderStatus[status].label %>
+        </button>
+    </form>
+<% }) %>
+<a href="/admin/orders" class="btn btn-outline-secondary btn-sm">Quay lại</a>
+
+<%- include('../../partials/footer') %>

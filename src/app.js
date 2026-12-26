@@ -2,6 +2,9 @@ import express from 'express';
 import methodOverride from 'method-override';
 import {PUBLIC_DIR, VIEWS_DIR, BOOTSTRAP_DIR, UPLOAD_DIR} from './config/paths.js';
 import sessionMiddleware from './config/session.js';
+import securityHeaders from './middlewares/securityHeaders.js';
+import {globalLimiter} from './middlewares/rateLimit.js';
+import {csrfProtection, loadCsrfToken} from './middlewares/csrf.js';
 import logger from './middlewares/logger.js';
 import loadFlash from './middlewares/loadFlash.js';
 import loadCurrentUser from './middlewares/loadCurrentUser.js';
@@ -13,7 +16,10 @@ import productRouter from './routes/web/product.routes.js';
 import categoryRouter from './routes/web/category.routes.js';
 import authRouter from './routes/web/auth.routes.js';
 import userRouter from './routes/web/user.routes.js';
+import cartRouter from './routes/web/cart.routes.js';
+import orderRouter from './routes/web/order.routes.js';
 import adminRouter from './routes/web/admin.routes.js';
+import {ORDER_STATUS} from './models/order.model.js';
 import pageUrl from './utils/pageUrl.js';
 
 const app = express();
@@ -26,15 +32,15 @@ app.set('views', VIEWS_DIR);
 app.locals.shopName = 'MiniShop';
 app.locals.formatPrice = (value) => `${value.toLocaleString('vi-VN')} ₫`;
 app.locals.pageUrl = pageUrl; // tạo link phân trang trong view
+app.locals.orderStatus = ORDER_STATUS; // nhãn, màu trạng thái đơn hàng
 
 // 3. Middleware
 app.use(logger);
+app.use(securityHeaders); // đặt TRƯỚC file tĩnh để ảnh, CSS cũng có header bảo mật
 app.use(express.static(PUBLIC_DIR));
 app.use('/vendor/bootstrap', express.static(BOOTSTRAP_DIR));
-// Ảnh tải lên: nosniff → trình duyệt không tự đoán lại loại file
-app.use('/uploads', express.static(UPLOAD_DIR, {
-    setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff'),
-}));
+app.use('/uploads', express.static(UPLOAD_DIR)); // nosniff đã có trong Helmet
+app.use(globalLimiter); // sau file tĩnh: tải ảnh, CSS không bị tính
 app.use(express.json());
 app.use(express.urlencoded({extended: false}));
 app.use(methodOverride('_method')); // POST ...?_method=PUT → PUT
@@ -42,15 +48,20 @@ app.use(methodOverride('_method')); // POST ...?_method=PUT → PUT
 app.use(sessionMiddleware); // → req.session
 app.use(loadFlash); // → res.locals.flash
 app.use(loadCurrentUser); // → req.user, res.locals.currentUser
+app.use(loadCsrfToken); // → res.locals.csrfToken() cho các form
 app.use(setLocals);
 
-// 4. Router
+// 4. Router. /admin đứng trước csrfProtection vì có form upload,
+// router này tự gắn csrfProtection bên trong
+app.use('/admin', adminRouter);
+app.use(csrfProtection); // bảo vệ MỌI route bên dưới
 app.use('/', homeRouter);
 app.use('/products', productRouter);
 app.use('/categories', categoryRouter);
 app.use('/', authRouter); // /register, /login, /logout
 app.use('/users', userRouter);
-app.use('/admin', adminRouter);
+app.use('/cart', cartRouter);
+app.use('/orders', orderRouter);
 
 // 5. 404 và xử lý lỗi
 app.use(notFound);

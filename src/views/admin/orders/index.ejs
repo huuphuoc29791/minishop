@@ -1,0 +1,43 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/header') %>
+
+<h1 class="h3 mb-3">Quản lý đơn hàng <span class="text-muted fs-6">(<%= pagination.total %>)</span></h1>
+
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item">
+        <a class="nav-link <%= filters.status === '' ? 'active' : '' %>" href="/admin/orders">Tất cả</a>
+    </li>
+    <% Object.entries(orderStatus).forEach(([key, {label}]) => { %>
+        <li class="nav-item">
+            <a class="nav-link <%= filters.status === key ? 'active' : '' %>" href="?status=<%= key %>"><%= label %></a>
+        </li>
+    <% }) %>
+</ul>
+
+<table class="table table-striped align-middle">
+    <thead class="table-dark">
+    <tr>
+        <th>Mã đơn</th>
+        <th>Khách hàng</th>
+        <th>Ngày đặt</th>
+        <th>Trạng thái</th>
+        <th class="text-end">Tổng tiền</th>
+    </tr>
+    </thead>
+    <tbody>
+    <% orders.forEach((order) => { %>
+        <tr>
+            <td><a href="/admin/orders/<%= order.id %>"><%= order.code %></a></td>
+            <%# order.userId đã populate thành document User; null nếu tài khoản đã bị xóa %>
+            <td><%= order.userId?.name ?? '(đã xóa)' %></td>
+            <td><%= order.createdAt.toLocaleString('vi-VN') %></td>
+            <td><%- include('../../partials/order-status', { status: order.status }) %></td>
+            <td class="text-end"><%= formatPrice(order.totalAmount) %></td>
+        </tr>
+    <% }) %>
+    </tbody>
+</table>
+
+<%- include('../../partials/pagination') %>
+
+<%- include('../../partials/footer') %>

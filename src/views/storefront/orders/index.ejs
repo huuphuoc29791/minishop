@@ -1,0 +1,30 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/header') %>
+
+<h1 class="h3 mb-3">Đơn hàng của tôi</h1>
+<% if (orders.length === 0) { %>
+    <div class="alert alert-info">Bạn chưa có đơn hàng nào. <a href="/products">Mua sắm ngay</a></div>
+<% } else { %>
+    <table class="table align-middle">
+        <thead class="table-dark">
+        <tr>
+            <th>Mã đơn</th>
+            <th>Ngày đặt</th>
+            <th>Trạng thái</th>
+            <th class="text-end">Tổng tiền</th>
+        </tr>
+        </thead>
+        <tbody>
+        <% orders.forEach((order) => { %>
+            <tr>
+                <td><a href="/orders/<%= order.id %>"><%= order.code %></a></td>
+                <td><%= order.createdAt.toLocaleString('vi-VN') %></td>
+                <td><%- include('../../partials/order-status', { status: order.status }) %></td>
+                <td class="text-end"><%= formatPrice(order.totalAmount) %></td>
+            </tr>
+        <% }) %>
+        </tbody>
+    </table>
+<% } %>
+
+<%- include('../../partials/footer') %>

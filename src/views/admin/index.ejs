@@ -30,6 +30,26 @@
             </div>
         </div>
     </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Đơn hàng</h5>
+                <p class="display-6"><%= orderStats.totalOrders %></p>
+                <a href="/admin/orders?status=pending" class="btn btn-outline-primary btn-sm">
+                    Chờ xác nhận (<%= orderStats.pendingOrders %>)
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Doanh thu (đơn đã giao)</h5>
+                <p class="display-6"><%= formatPrice(orderStats.revenue) %></p>
+                <a href="/admin/orders" class="btn btn-outline-primary btn-sm">Quản lý đơn hàng</a>
+            </div>
+        </div>
+    </div>
 </div>
 
 <%- include('../partials/footer') %>
