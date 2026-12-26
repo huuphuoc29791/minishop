@@ -1,0 +1,44 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+
+<h1 class="h3 mb-3">Đặt hàng</h1>
+<div class="row g-4">
+    <form action="/orders" method="POST" class="col-md-6" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+        <input type="hidden" name="expectedTotal" value="<%= totalAmount %>">
+        <% const fields = [
+            {name: 'fullName', label: 'Họ tên người nhận', type: 'text', autocomplete: 'name'},
+            {name: 'phone', label: 'Số điện thoại', type: 'tel', autocomplete: 'tel'},
+            {name: 'address', label: 'Địa chỉ giao hàng', type: 'text', autocomplete: 'street-address'},
+        ]; %>
+        <% fields.forEach(({name, label, type, autocomplete}) => { %>
+            <%# Trường lồng nhau: Mongoose đặt tên lỗi là 'shippingAddress.phone' %>
+            <% const error = errors[`shippingAddress.${name}`]; %>
+            <div class="mb-3">
+                <label for="<%= name %>" class="form-label"><%= label %></label>
+                <input type="<%= type %>" id="<%= name %>" name="<%= name %>" value="<%= values[name] ?? '' %>"
+                       autocomplete="<%= autocomplete %>" class="form-control <%= error ? 'is-invalid' : '' %>">
+                <div class="invalid-feedback"><%= error %></div>
+            </div>
+        <% }) %>
+        <p>Thanh toán: <strong>COD</strong> (trả tiền khi nhận hàng)</p>
+        <button type="submit" class="btn btn-success">Xác nhận đặt hàng</button>
+        <a href="/cart" class="btn btn-secondary">Quay lại giỏ hàng</a>
+    </form>
+    <div class="col-md-6">
+        <ul class="list-group">
+            <% items.forEach(({product, quantity, lineTotal}) => { %>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span><%= product.name %> × <%= quantity %></span>
+                    <span><%= formatPrice(lineTotal) %></span>
+                </li>
+            <% }) %>
+            <li class="list-group-item d-flex justify-content-between fw-bold">
+                <span>Tổng cộng</span>
+                <span class="text-danger"><%= formatPrice(totalAmount) %></span>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

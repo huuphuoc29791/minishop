@@ -7,15 +7,19 @@
     "start": "node --env-file=.env server.js",
     "dev": "node --watch --env-file=.env server.js",
     "seed": "node --env-file=.env scripts/seed.js",
-    "seed:users": "node --env-file=.env scripts/seed-users.js"
+    "seed:users": "node --env-file=.env scripts/seed-users.js",
+    "seed:orders": "node --env-file=.env scripts/seed-orders.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
     "bootstrap": "^5.3.9",
     "connect-mongo": "^6.0.0",
+    "csrf-sync": "^4.2.1",
     "ejs": "^7.0.2",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
     "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
     "method-override": "^3.0.0",
     "mongoose": "^9.13.5",
     "multer": "^2.5.0"

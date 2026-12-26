@@ -30,6 +30,7 @@
                 <%# Ẩn nút với chính mình cho gọn giao diện; Service vẫn kiểm tra lại %>
                 <% if (String(user._id) !== currentUser.id) { %>
                     <form action="/admin/users/<%= user._id %>/status?_method=PUT" method="POST">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
                         <input type="hidden" name="isActive" value="<%= !user.isActive %>">
                         <button type="submit"
                                 class="btn btn-sm <%= user.isActive ? 'btn-outline-danger' : 'btn-outline-success' %>">

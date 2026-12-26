@@ -1,0 +1,15 @@
+<%- include('../../partials/head') %>
+<%- include('../../partials/header') %>
+
+<h1 class="h3 mb-3">Đơn hàng <%= order.code %></h1>
+<%- include('../../partials/order-detail') %>
+<% if (order.status === 'pending') { %>
+    <form action="/orders/<%= order.id %>/cancel?_method=PUT" method="POST" class="d-inline"
+          data-confirm="Hủy đơn hàng này?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
+        <button type="submit" class="btn btn-outline-danger btn-sm">Hủy đơn</button>
+    </form>
+<% } %>
+<a href="/orders" class="btn btn-outline-secondary btn-sm">Tất cả đơn hàng</a>
+
+<%- include('../../partials/footer') %>

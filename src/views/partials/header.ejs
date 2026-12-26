@@ -31,14 +31,18 @@
                 </li>
             </ul>
             <%# currentUser do middleware loadCurrentUser gán; null khi chưa đăng nhập %>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 text-nowrap">
                 <% if (currentUser) { %>
                     <% if (currentUser.role === 'admin') { %>
                         <a class="btn btn-warning btn-sm" href="/admin">Quản trị</a>
+                    <% } else { %>
+                        <a class="btn btn-outline-light btn-sm" href="/cart">Giỏ hàng (<%= cartCount %>)</a>
+                        <a class="btn btn-outline-light btn-sm" href="/orders">Đơn hàng</a>
                     <% } %>
                     <a class="btn btn-outline-light btn-sm"
                        href="/users/<%= currentUser.id %>"><%= currentUser.name %></a>
                     <form action="/logout" method="POST">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
                         <button type="submit" class="btn btn-outline-light btn-sm">Đăng xuất</button>
                     </form>
                 <% } else { %>

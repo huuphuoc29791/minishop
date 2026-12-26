@@ -17,6 +17,10 @@ const errorHandler = (err, req, res, next) => {
         message = 'Dữ liệu JSON không hợp lệ';
     }
 
+    if (err.code === 'EBADCSRFTOKEN') {
+        message = 'Phiên làm việc đã hết hạn. Hãy quay lại, tải lại trang và thử lần nữa';
+    }
+
     if (status >= 500) {
         console.error(err);
         message = 'Lỗi máy chủ, vui lòng thử lại sau';
@@ -28,6 +32,8 @@ const errorHandler = (err, req, res, next) => {
     res.locals.categories ??= [];
     res.locals.currentUser ??= null;
     res.locals.flash ??= null;
+    res.locals.cartCount ??= 0;
+    res.locals.csrfToken ??= () => '';
 
     res.status(status).render('errors/error', {title: `Lỗi ${status}`, status, message});
 };

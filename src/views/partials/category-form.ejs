@@ -1,5 +1,6 @@
 <%# Form dùng chung cho Thêm và Sửa danh mục. Cần: action, submitLabel, values, errors %>
 <form action="<%= action %>" method="POST" class="col-lg-6" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken() %>">
     <div class="mb-3">
         <label for="name" class="form-label">Tên danh mục</label>
         <input type="text" id="name" name="name" value="<%= values.name ?? '' %>"
