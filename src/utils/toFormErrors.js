@@ -16,9 +16,9 @@ const toFormErrors = (err) => {
     // 3. Duplicate Key (mã 11000): vi phạm unique index. keyPattern cho biết index nào.
     //    Sản phẩm, danh mục: trùng slug, mà slug tạo từ tên → báo lỗi ở ô "name"
     if (err.code === 11000) {
-        return err.keyPattern?.email
-            ? {email: 'Email này đã được đăng ký'}
-            : {name: 'Tên này đã được sử dụng, vui lòng chọn tên khác'};
+        if (err.keyPattern?.email) return {email: 'Email này đã được đăng ký'};
+        if (err.keyPattern?.checkoutId) return {checkoutId: 'Mã này đã được sử dụng'};
+        return {name: 'Tên này đã được sử dụng, vui lòng chọn tên khác'};
     }
     return null;
 };

@@ -1,8 +1,10 @@
 import express from 'express';
 import methodOverride from 'method-override';
+import {NODE_ENV} from './config/env.js';
 import {PUBLIC_DIR, VIEWS_DIR, BOOTSTRAP_DIR, UPLOAD_DIR} from './config/paths.js';
 import sessionMiddleware from './config/session.js';
 import securityHeaders from './middlewares/securityHeaders.js';
+import {allowCrossOriginImages, apiCors} from './middlewares/cors.js';
 import {globalLimiter} from './middlewares/rateLimit.js';
 import {csrfProtection, loadCsrfToken} from './middlewares/csrf.js';
 import logger from './middlewares/logger.js';
@@ -37,27 +39,28 @@ app.locals.formatPrice = (value) => `${value.toLocaleString('vi-VN')} ₫`;
 app.locals.pageUrl = pageUrl; // tạo link phân trang trong view
 app.locals.orderStatus = ORDER_STATUS; // nhãn, màu trạng thái đơn hàng
 
-// 3. Middleware
-app.use(logger);
+// 3. Middleware dùng chung cho website và API
+if (NODE_ENV !== 'test') app.use(logger); // chạy test thì không in log
 app.use(securityHeaders); // đặt TRƯỚC file tĩnh để ảnh, CSS cũng có header bảo mật
+app.use(['/images', '/uploads'], allowCrossOriginImages);
 app.use(express.static(PUBLIC_DIR));
 app.use('/vendor/bootstrap', express.static(BOOTSTRAP_DIR));
 app.use('/uploads', express.static(UPLOAD_DIR)); // nosniff đã có trong Helmet
+app.use('/api', apiCors); // trước limiter: response 429 cũng phải có header CORS
 app.use(globalLimiter); // sau file tĩnh: tải ảnh, CSS không bị tính
 app.use(express.json());
-app.use(express.urlencoded({extended: false}));
-app.use(methodOverride('_method')); // POST ...?_method=PUT → PUT
-// Session đặt SAU file tĩnh: tải ảnh, CSS không cần đọc session từ database
-app.use(sessionMiddleware); // → req.session
-app.use(loadCurrentUser); // → req.user, res.locals.currentUser
 
-// 4. REST API: đứng TRƯỚC các middleware chỉ phục vụ view.
-// Tự kiểm tra CSRF, tự trả 404, nên request /api không bao giờ đi xuống phần web
+// 4. REST API: đứng TRƯỚC session. API nhận biết người dùng bằng Access Token,
+// không đọc session, không cần CSRF Token
 app.use('/api/docs', apiDocsRouter);
 app.use('/api/v1', apiV1Router);
 app.use('/api', apiNotFound);
 
-// 5. Middleware cho trang web
+// 5. Middleware chỉ dành cho website
+app.use(express.urlencoded({extended: false}));
+app.use(methodOverride('_method')); // POST ...?_method=PUT → PUT
+app.use(sessionMiddleware); // → req.session
+app.use(loadCurrentUser); // → req.user, res.locals.currentUser
 app.use(loadFlash); // → res.locals.flash
 app.use(loadCsrfToken); // → res.locals.csrfToken() cho các form
 app.use(setLocals);

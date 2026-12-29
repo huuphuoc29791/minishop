@@ -4,6 +4,7 @@ import createHttpError from '../utils/createHttpError.js';
 import toFormErrors from '../utils/toFormErrors.js';
 import {DUMMY_HASH, hashPassword, verifyPassword} from '../utils/password.js';
 import {validateNewPassword} from '../validators/password.validator.js';
+import {revokeAllTokens} from './token.service.js';
 
 // Đăng ký. KHÔNG nhận role: tài khoản mới luôn là customer (default trong Schema)
 export const register = async ({name, email, password, confirmPassword}) => {
@@ -58,5 +59,6 @@ export const changePassword = async (userId, data) => {
     user.passwordHash = await hashPassword(password);
     user.passwordChangedAt = new Date();
     await user.save();
+    await revokeAllTokens(user.id); // các ứng dụng dùng API phải đăng nhập lại
     return user;
 };

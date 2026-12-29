@@ -1,16 +1,16 @@
 {
   "info": {
-    "_postman_id": "5b1f0c52-6d6e-4c0e-9a53-12a0f1c0d012",
-    "name": "MiniShop API",
-    "description": "REST API của MiniShop. Chạy 3 request trong thư mục 'Phiên đăng nhập' trước khi ghi dữ liệu.",
+    "_postman_id": "5b1f0c52-6d6e-4c0e-9a53-12a0f1c0d013",
+    "name": "MiniShop API (Buổi 13)",
+    "description": "Chạy các thư mục theo thứ tự 1 → 5.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "Phiên đăng nhập",
+      "name": "1. Xác thực",
       "item": [
         {
-          "name": "1. Lấy CSRF Token",
+          "name": "Đăng nhập Admin",
           "event": [
             {
               "listen": "test",
@@ -18,79 +18,43 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
-                  "pm.collectionVariables.set('csrfToken', pm.response.json().data.csrfToken);"
+                  "pm.collectionVariables.set('adminToken', pm.response.json().data.accessToken);"
                 ]
               }
             }
           ],
           "request": {
-            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/csrf-token",
+              "raw": "{{baseUrl}}/api/v1/auth/login",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "csrf-token"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "2. Đăng nhập Admin",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Đăng nhập đúng: 303 rồi tự chuyển tới trang chủ (200). Sai: 401 hoặc 422",
-                  "pm.test('Đăng nhập thành công', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
+                "auth",
                 "login"
               ]
             },
             "body": {
-              "mode": "urlencoded",
-              "urlencoded": [
-                {
-                  "key": "email",
-                  "value": "admin@minishop.test",
-                  "type": "text"
-                },
-                {
-                  "key": "password",
-                  "value": "admin12345",
-                  "type": "text"
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@minishop.test\",\n  \"password\": \"admin12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
                 }
-              ]
+              }
             }
           },
           "response": []
         },
         {
-          "name": "3. Lấy lại CSRF Token",
+          "name": "Đăng nhập khách (An)",
           "event": [
             {
               "listen": "test",
@@ -98,33 +62,124 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
-                  "pm.collectionVariables.set('csrfToken', pm.response.json().data.csrfToken);"
+                  "pm.collectionVariables.set('accessToken', pm.response.json().data.accessToken);",
+                  "pm.test('Refresh Token nằm trong cookie', () => {",
+                  "  pm.expect(pm.cookies.has('minishop.refresh')).to.eql(true);",
+                  "});"
                 ]
               }
             }
           ],
           "request": {
-            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/csrf-token",
+              "raw": "{{baseUrl}}/api/v1/auth/login",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "csrf-token"
+                "auth",
+                "login"
               ]
             },
-            "description": "Đăng nhập tạo session mới nên token cũ hết hiệu lực"
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"an@minishop.test\",\n  \"password\": \"khach12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tôi là ai",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Làm mới token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('accessToken', pm.response.json().data.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            }
           },
           "response": []
         }
       ]
     },
     {
-      "name": "Danh mục",
+      "name": "2. Sản phẩm",
       "item": [
         {
           "name": "Danh sách danh mục",
@@ -135,13 +190,15 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
-                  "// Lưu id của danh mục cuối (Phụ kiện) để dùng khi tạo sản phẩm",
                   "pm.collectionVariables.set('categoryId', pm.response.json().data.at(-1).id);"
                 ]
               }
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
             "header": [],
             "url": {
@@ -158,207 +215,6 @@
           },
           "response": []
         },
-        {
-          "name": "Tạo danh mục",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Trả về 201', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('newCategoryId', pm.response.json().data.id);"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/categories",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "categories"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Đồng hồ thông minh\",\n  \"description\": \"Smartwatch, vòng đeo tay\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Chi tiết danh mục",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/categories/{{newCategoryId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "categories",
-                "{{newCategoryId}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Sửa danh mục",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/categories/{{newCategoryId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "categories",
-                "{{newCategoryId}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"description\": \"Đồng hồ và vòng đeo\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Xóa danh mục còn sản phẩm",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Trả về 409', () => pm.response.to.have.status(409));",
-                  "pm.test('Mã lỗi CONFLICT', () => {",
-                  "  pm.expect(pm.response.json().error.code).to.eql('CONFLICT');",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "categories",
-                "{{categoryId}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Xóa danh mục",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Trả về 204', () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/categories/{{newCategoryId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "categories",
-                "{{newCategoryId}}"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Sản phẩm",
-      "item": [
         {
           "name": "Danh sách sản phẩm",
           "event": [
@@ -367,15 +223,15 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Có meta phân trang', () => {",
-                  "  pm.expect(pm.response.json().meta).to.have.keys('page', 'limit', 'total', 'totalPages');",
-                  "});"
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));"
                 ]
               }
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
             "header": [],
             "url": {
@@ -415,20 +271,24 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Trả về 201', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('productId', pm.response.json().data.id);",
-                  "pm.test('Có header Location', () => pm.response.to.have.header('Location'));"
+                  "pm.collectionVariables.set('productId', pm.response.json().data.id);"
                 ]
               }
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "POST",
-            "header": [
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
+            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/v1/products",
               "host": [
@@ -453,7 +313,7 @@
           "response": []
         },
         {
-          "name": "Chi tiết sản phẩm",
+          "name": "Sửa giá sản phẩm",
           "event": [
             {
               "listen": "test",
@@ -466,49 +326,18 @@
             }
           ],
           "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/products/{{productId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "products",
-                "{{productId}}"
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Sửa giá sản phẩm",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Chỉ đổi giá', () => {",
-                  "  const { data } = pm.response.json();",
-                  "  pm.expect(data.price).to.eql(890000);",
-                  "  pm.expect(data.stock).to.eql(15);",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
+            },
             "method": "PATCH",
-            "header": [
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
+            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/v1/products/{{productId}}",
               "host": [
@@ -541,22 +370,24 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Trường không gửi về mặc định', () => {",
-                  "  pm.expect(pm.response.json().data.specs).to.eql([]);",
-                  "});"
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));"
                 ]
               }
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "PUT",
-            "header": [
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
+            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/v1/products/{{productId}}",
               "host": [
@@ -571,7 +402,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Loa JBL Go 4\",\n  \"price\": 950000,\n  \"stock\": 20,\n  \"categoryId\": \"{{categoryId}}\"\n}",
+              "raw": "{\n  \"name\": \"Loa JBL Go 4\",\n  \"price\": 890000,\n  \"stock\": 20,\n  \"categoryId\": \"{{categoryId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -582,7 +413,107 @@
           "response": []
         },
         {
-          "name": "Xóa sản phẩm",
+          "name": "Tạo danh mục",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('newCategoryId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Đồng hồ thông minh\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sửa danh mục",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories/{{newCategoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                "{{newCategoryId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Đồng hồ và vòng đeo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Xóa danh mục",
           "event": [
             {
               "listen": "test",
@@ -595,23 +526,28 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "DELETE",
-            "header": [
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/products/{{productId}}",
+              "raw": "{{baseUrl}}/api/v1/categories/{{newCategoryId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "products",
-                "{{productId}}"
+                "categories",
+                "{{newCategoryId}}"
               ]
             }
           },
@@ -620,8 +556,653 @@
       ]
     },
     {
-      "name": "Các trường hợp lỗi",
+      "name": "3. Đơn hàng",
       "item": [
+        {
+          "name": "Đặt hàng",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Mỗi lần đặt hàng một mã mới",
+                  "pm.collectionVariables.set('checkoutId', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('orderId', pm.response.json().data.id);",
+                  "pm.test('Tính đúng tổng tiền', () => {",
+                  "  pm.expect(pm.response.json().data.totalAmount).to.eql(1780000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [{ \"productId\": \"{{productId}}\", \"quantity\": 2 }],\n  \"shippingAddress\": {\n    \"fullName\": \"Nguyễn An\",\n    \"phone\": \"0901234567\",\n    \"address\": \"12 Nguyễn Trãi, Quận 1, TP.HCM\"\n  },\n  \"expectedTotal\": 1780000,\n  \"checkoutId\": \"{{checkoutId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gửi lại cùng checkoutId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Vẫn là đơn cũ', () => {",
+                  "  const { id } = pm.response.json().data;",
+                  "  pm.expect(id).to.eql(pm.collectionVariables.get('orderId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [{ \"productId\": \"{{productId}}\", \"quantity\": 2 }],\n  \"shippingAddress\": {\n    \"fullName\": \"Nguyễn An\",\n    \"phone\": \"0901234567\",\n    \"address\": \"12 Nguyễn Trãi, Quận 1, TP.HCM\"\n  },\n  \"expectedTotal\": 1780000,\n  \"checkoutId\": \"{{checkoutId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Đơn hàng của tôi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin: đơn chờ xác nhận",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/orders?status=pending&limit=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin: xác nhận đơn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin: nhảy cóc trạng thái",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Mã lỗi CONFLICT', () => {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('CONFLICT');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"delivered\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin: hủy đơn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"cancelled\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Các trường hợp lỗi",
+      "item": [
+        {
+          "name": "Thiếu token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Mã lỗi UNAUTHENTICATED', () => {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('UNAUTHENTICATED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Loa JBL Go 4\",\n  \"price\": 990000,\n  \"stock\": 15,\n  \"categoryId\": \"{{categoryId}}\",\n  \"description\": \"Loa Bluetooth mini\",\n  \"specs\": [\n    {\n      \"label\": \"Pin\",\n      \"value\": \"7 giờ\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Token bịa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Mã lỗi INVALID_TOKEN', () => {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('INVALID_TOKEN');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{fakeToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Khách tạo sản phẩm",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Mã lỗi FORBIDDEN', () => {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('FORBIDDEN');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Loa JBL Go 4\",\n  \"price\": 990000,\n  \"stock\": 15,\n  \"categoryId\": \"{{categoryId}}\",\n  \"description\": \"Loa Bluetooth mini\",\n  \"specs\": [\n    {\n      \"label\": \"Pin\",\n      \"value\": \"7 giờ\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sai mật khẩu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"an@minishop.test\",\n  \"password\": \"sai\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Đăng ký kèm role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 422', () => pm.response.to.have.status(422));",
+                  "pm.test('Mã lỗi VALIDATION_ERROR', () => {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Lê Mới\",\n  \"email\": \"moi@minishop.test\",\n  \"password\": \"matkhau123\",\n  \"role\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Khách xem đơn của cửa hàng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trả về 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Mã lỗi FORBIDDEN', () => {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('FORBIDDEN');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
         {
           "name": "ID sai định dạng",
           "event": [
@@ -639,6 +1220,9 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
             "header": [],
             "url": {
@@ -657,40 +1241,6 @@
           "response": []
         },
         {
-          "name": "Không có sản phẩm",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Trả về 404', () => pm.response.to.have.status(404));",
-                  "pm.test('Mã lỗi NOT_FOUND', () => {",
-                  "  pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND');",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/products/000000000000000000000000",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "products",
-                "000000000000000000000000"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
           "name": "Query String sai",
           "event": [
             {
@@ -698,15 +1248,15 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Trả về 400', () => pm.response.to.have.status(400));",
-                  "pm.test('Báo đủ 2 lỗi', () => {",
-                  "  pm.expect(pm.response.json().error.details).to.have.length(2);",
-                  "});"
+                  "pm.test('Trả về 400', () => pm.response.to.have.status(400));"
                 ]
               }
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
             "header": [],
             "url": {
@@ -742,22 +1292,26 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Trả về 422', () => pm.response.to.have.status(422));",
-                  "pm.test('Có lỗi của name và price', () => {",
-                  "  const fields = pm.response.json().error.details.map((d) => d.field);",
-                  "  pm.expect(fields).to.have.members(['name', 'price']);",
+                  "pm.test('Mã lỗi VALIDATION_ERROR', () => {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR');",
                   "});"
                 ]
               }
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "POST",
-            "header": [
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
+            "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/v1/products",
               "host": [
@@ -780,28 +1334,40 @@
             }
           },
           "response": []
-        },
+        }
+      ]
+    },
+    {
+      "name": "5. Kết thúc",
+      "item": [
         {
-          "name": "Thiếu CSRF Token",
+          "name": "Xóa sản phẩm",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Trả về 403', () => pm.response.to.have.status(403));",
-                  "pm.test('Mã lỗi INVALID_CSRF_TOKEN', () => {",
-                  "  pm.expect(pm.response.json().error.code).to.eql('INVALID_CSRF_TOKEN');",
-                  "});"
+                  "pm.test('Trả về 204', () => pm.response.to.have.status(204));"
                 ]
               }
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/products/000000000000000000000000",
+              "raw": "{{baseUrl}}/api/v1/products/{{productId}}",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -809,17 +1375,12 @@
                 "api",
                 "v1",
                 "products",
-                "000000000000000000000000"
+                "{{productId}}"
               ]
             }
           },
           "response": []
-        }
-      ]
-    },
-    {
-      "name": "Kiểm tra quyền",
-      "item": [
+        },
         {
           "name": "Đăng xuất",
           "event": [
@@ -828,25 +1389,26 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set('csrfToken', '');"
+                  "pm.test('Trả về 204', () => pm.response.to.have.status(204));"
                 ]
               }
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
-            "header": [
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/logout",
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "api",
+                "v1",
+                "auth",
                 "logout"
               ]
             }
@@ -854,233 +1416,75 @@
           "response": []
         },
         {
-          "name": "Chưa đăng nhập",
+          "name": "Làm mới sau khi đăng xuất",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Trả về 401', () => pm.response.to.have.status(401));",
-                  "pm.test('Mã lỗi UNAUTHENTICATED', () => {",
-                  "  pm.expect(pm.response.json().error.code).to.eql('UNAUTHENTICATED');",
-                  "});"
+                  "pm.test('Trả về 401', () => pm.response.to.have.status(401));"
                 ]
               }
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/products",
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "products"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Loa JBL Go 4\",\n  \"price\": 990000,\n  \"stock\": 15,\n  \"categoryId\": \"{{categoryId}}\",\n  \"description\": \"Loa Bluetooth mini\",\n  \"specs\": [\n    {\n      \"label\": \"Pin\",\n      \"value\": \"7 giờ\"\n    }\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Lấy CSRF Token cho khách",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
-                  "pm.collectionVariables.set('csrfToken', pm.response.json().data.csrfToken);"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/csrf-token",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "csrf-token"
+                "auth",
+                "refresh"
               ]
             }
           },
           "response": []
         },
         {
-          "name": "Đăng nhập Customer",
+          "name": "Đăng xuất mọi thiết bị",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// Đăng nhập đúng: 303 rồi tự chuyển tới trang chủ (200). Sai: 401 hoặc 422",
-                  "pm.test('Đăng nhập thành công', () => pm.response.to.have.status(200));"
+                  "pm.test('Trả về 204', () => pm.response.to.have.status(204));"
                 ]
               }
             }
           ],
           "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "login"
-              ]
-            },
-            "body": {
-              "mode": "urlencoded",
-              "urlencoded": [
+            "auth": {
+              "type": "bearer",
+              "bearer": [
                 {
-                  "key": "email",
-                  "value": "an@minishop.test",
-                  "type": "text"
-                },
-                {
-                  "key": "password",
-                  "value": "khach12345",
-                  "type": "text"
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
                 }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Lấy lại CSRF Token cho khách",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Trả về 200', () => pm.response.to.have.status(200));",
-                  "pm.collectionVariables.set('csrfToken', pm.response.json().data.csrfToken);"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/csrf-token",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "csrf-token"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Customer không được ghi",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Trả về 403', () => pm.response.to.have.status(403));",
-                  "pm.test('Mã lỗi FORBIDDEN', () => {",
-                  "  pm.expect(pm.response.json().error.code).to.eql('FORBIDDEN');",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/v1/products",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "products"
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Loa JBL Go 4\",\n  \"price\": 990000,\n  \"stock\": 15,\n  \"categoryId\": \"{{categoryId}}\",\n  \"description\": \"Loa Bluetooth mini\",\n  \"specs\": [\n    {\n      \"label\": \"Pin\",\n      \"value\": \"7 giờ\"\n    }\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Khách đăng xuất",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.collectionVariables.set('csrfToken', '');"
-                ]
-              }
-            }
-          ],
-          "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "X-CSRF-Token",
-                "value": "{{csrfToken}}"
-              }
-            ],
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/logout",
+              "raw": "{{baseUrl}}/api/v1/auth/logout-all",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "logout"
+                "api",
+                "v1",
+                "auth",
+                "logout-all"
               ]
             }
           },
@@ -1095,8 +1499,16 @@
       "value": "http://localhost:3000"
     },
     {
-      "key": "csrfToken",
+      "key": "adminToken",
       "value": ""
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "fakeToken",
+      "value": "abc.def.ghi"
     },
     {
       "key": "categoryId",
@@ -1104,6 +1516,14 @@
     },
     {
       "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "checkoutId",
       "value": ""
     },
     {

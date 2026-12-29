@@ -1,7 +1,11 @@
 import createFormError from '../utils/createFormError.js';
 
 const TYPE_LABELS = {
-    string: 'một chuỗi', number: 'một số', boolean: 'true hoặc false', array: 'một mảng',
+    string: 'một chuỗi',
+    number: 'một số',
+    boolean: 'true hoặc false',
+    array: 'một mảng',
+    object: 'một object',
 };
 
 // typeof null và typeof [] đều là 'object' nên phải tách riêng
@@ -12,7 +16,7 @@ const typeOf = (value) => {
 
 // Kiểm tra TÊN và KIỂU của từng trường. Các luật còn lại (độ dài, giá > 0, danh mục
 // tồn tại...) đã có trong Schema, không viết lại
-const checkBody = (body, types) => {
+export const checkBody = (body, types) => {
     const errors = {};
     for (const [field, value] of Object.entries(body)) {
         if (!Object.hasOwn(types, field)) {

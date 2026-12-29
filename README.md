@@ -8,7 +8,7 @@ Yêu cầu: Node.js 22 trở lên (Helmet 9 cần), MongoDB đang chạy trên m
 
 ```bash
 npm install
-cp .env.example .env   # sửa MONGODB_URI nếu cần, điền SESSION_SECRET (xem bên dưới)
+cp .env.example .env   # sửa MONGODB_URI nếu cần, điền SESSION_SECRET, JWT_SECRET (xem bên dưới)
 npm run seed           # xóa và nạp lại 3 danh mục, 30 sản phẩm vào database minishop_app
 npm run seed:users     # xóa mọi tài khoản và nạp lại 4 tài khoản mẫu
 npm run seed:orders    # xóa mọi đơn hàng và nạp lại 24 đơn mẫu (chạy sau 2 lệnh trên)
@@ -44,15 +44,17 @@ Nếu báo `not running with --replSet`, làm một lần duy nhất (dữ liệ
 
 `MONGODB_URI` không phải đổi. MongoDB Atlas luôn là Replica Set. Chưa bật thì các trang khác vẫn chạy, riêng đặt hàng và hủy đơn báo lỗi 500.
 
-### Tạo `SESSION_SECRET`
+### Tạo `SESSION_SECRET` và `JWT_SECRET`
 
-Khóa dùng để ký cookie của session. Thiếu biến này server không khởi động. Mỗi máy tạo một chuỗi riêng:
+`SESSION_SECRET` ký cookie của session, `JWT_SECRET` (ít nhất 32 ký tự) ký Access Token của API. Thiếu một trong hai thì server không khởi động. Chạy lệnh sau **hai lần** để có hai chuỗi khác nhau:
 
 ```bash
 node -e "console.log(crypto.randomBytes(32).toString('hex'))"
 ```
 
-Chép kết quả vào `.env`: `SESSION_SECRET=chuỗi-vừa-tạo`. Đổi khóa thì mọi người phải đăng nhập lại.
+Chép kết quả vào `.env`: `SESSION_SECRET=chuỗi-1`, `JWT_SECRET=chuỗi-2`. Đổi khóa thì mọi người phải đăng nhập lại.
+
+`CORS_ORIGINS` là danh sách website được gọi API từ trình duyệt, cách nhau bằng dấu phẩy (mẫu: `http://localhost:5173`).
 
 ### Tài khoản mẫu
 
@@ -79,12 +81,14 @@ Chỉ dùng khi học trên máy cá nhân, tạo bằng `npm run seed:users`.
 | `node --env-file=.env demos/07-last-item.js` | Demo hai khách cùng mua chiếc cuối cùng (cần Replica Set) |
 | `node --env-file=.env demos/08-nosql-injection.js` | Demo NoSQL Injection và cách chặn |
 | `node demos/09-attacker.js` | Trang giả mạo tại http://localhost:4000 để thử CSRF trên máy mình |
-| `node demos/10-api-client.js` | Một chương trình độc lập gọi REST API (mở server trước) |
+| `npm test` | Chạy Unit Test và Integration Test trên database riêng `minishop_test` (bị xóa sạch mỗi lần chạy, cần Replica Set) |
+| `node demos/11-jwt.js` | Demo cấu trúc JWT, sửa token thì bị phát hiện (không cần MongoDB) |
+| `node demos/12-api-client-jwt.js` | Một chương trình độc lập gọi REST API bằng JWT (mở server trước) |
 | `npx @redocly/cli lint docs/openapi.yaml` | Kiểm tra file tài liệu API (cảnh báo `license` có thể bỏ qua) |
 
-File `.env` và thư mục `uploads/` không đưa lên Git; `.env.example` là bản mẫu.
+File `.env` và thư mục `uploads/` không đưa lên Git; `.env.example` là bản mẫu. `.env.test` chỉ chứa khóa để thử nên được đưa lên Git.
 
-## Cấu trúc thư mục (buổi 12)
+## Cấu trúc thư mục (buổi 13)
 
 ```text
 minishop/
@@ -94,29 +98,31 @@ minishop/
 │   ├── controllers/
 │   │   ├── web/               (trả HTML: home, product, category, auth, user, cart, order,
 │   │   │                       admin, admin-product, admin-category, admin-user, admin-order)
-│   │   └── api/               (trả JSON: product, category)
+│   │   └── api/               (trả JSON: product, category, auth, order, admin-order)
 │   ├── data/shop-info.json    (thông tin cửa hàng)
 │   ├── middlewares/           (logger, notFound, errorHandler, validateId, setLocals, uploadProductImages,
 │   │                           loadFlash, loadCurrentUser, auth: requireAuth, requireGuest, requireRole, requireSelfOrAdmin,
 │   │                           securityHeaders: Helmet và CSP, csrf, rateLimit,
-│   │                           apiAuth, requireJson, apiErrorHandler: dành cho API)
-│   ├── models/                (Mongoose: product.model, category.model, user.model, order.model)
+│   │                           apiAuth: đọc Access Token, cors, requireJson, apiErrorHandler: dành cho API)
+│   ├── models/                (Mongoose: product.model, category.model, user.model, order.model, refresh-token.model)
 │   ├── routes/
 │   │   ├── web/               (home, product, category, auth, user, cart, order, admin)
-│   │   └── api/               (docs: Swagger UI; v1: index, product, category)
-│   ├── services/              (product, category, auth, user, cart, order: logic nghiệp vụ)
+│   │   └── api/               (docs: Swagger UI; v1: index, auth, product, category, order, admin)
+│   ├── services/              (product, category, auth, token, user, cart, order: logic nghiệp vụ)
 │   ├── utils/                 (createHttpError, createFormError, toFormErrors, slugify, productQuery, pageUrl,
 │   │                           productImages, password, session, flashRedirect, toText, stockMessage,
-│   │                           describeError, toProductJson, toCategoryJson)
-│   ├── validators/            (password, api: kiểm tra body JSON, product-query: kiểm tra Query String của API)
+│   │                           describeError, accessToken, toProductJson, toCategoryJson, toUserJson, toOrderJson)
+│   ├── validators/            (password, api, auth, order: kiểm tra body JSON, product-query: kiểm tra Query String của API)
 │   ├── views/                 (EJS: partials, storefront, auth, users, admin, errors)
 │   └── app.js                 (cấu hình ứng dụng Express)
 ├── scripts/                   (seed.js, seed-users.js, seed-orders.js và dữ liệu mẫu trong data/)
 ├── uploads/products/          (ảnh tải lên, tự tạo khi có ảnh đầu tiên, không đưa lên Git)
 ├── demos/                     (các ví dụ nhỏ trong bài)
+├── tests/                     (unit, integration, helpers: chạy bằng npm test)
 ├── docs/openapi.yaml          (mô tả REST API theo OpenAPI 3.1)
 ├── postman/                   (Postman Collection của API)
 ├── .env.example               (mẫu biến môi trường)
+├── .env.test                  (biến môi trường cho npm test)
 ├── server.js                  (khởi động server)
 └── package.json
 ```
@@ -184,6 +190,15 @@ Route ─▶ Middleware ─▶ Controller ─▶ Service ─▶ Model ─▶ Mon
 | `checkoutId` | String | unique, sparse; mã của một lần đặt hàng, chống đặt trùng |
 | `paymentMethod` | String | `COD` |
 | `createdAt`, `updatedAt` | Date | tự thêm (`timestamps`) |
+
+**RefreshToken** (collection `refreshtokens`), mỗi document là một lần đăng nhập qua API
+
+| Trường | Kiểu | Luật |
+|---|---|---|
+| `userId` | ObjectId → `User` | bắt buộc |
+| `tokenHash` | String | bắt buộc, unique, SHA-256 của token đang dùng được |
+| `usedHashes` | `[String]` | các token đã đổi, để phát hiện token bị dùng lại |
+| `expiresAt` | Date | bắt buộc, 7 ngày sau khi đăng nhập; TTL index tự xóa |
 
 ```text
 pending ──▶ confirmed ──▶ shipping ──▶ delivered
@@ -257,11 +272,31 @@ Tài liệu và dùng thử: http://localhost:3000/api/docs (Swagger UI, đọc 
 | POST | `/api/v1/categories` | Tạo | Admin |
 | PATCH | `/api/v1/categories/:id` | Sửa một phần | Admin |
 | DELETE | `/api/v1/categories/:id` | Xóa (còn sản phẩm thì trả 409) | Admin |
-| GET | `/api/v1/csrf-token` | Lấy CSRF Token | Mọi người |
+| POST | `/api/v1/auth/register` | Đăng ký | Mọi người |
+| POST | `/api/v1/auth/login` | Đăng nhập: Access Token trong JSON, Refresh Token trong cookie | Mọi người |
+| POST | `/api/v1/auth/refresh` | Đổi Refresh Token lấy cặp token mới | Có cookie Refresh Token |
+| POST | `/api/v1/auth/logout` | Đăng xuất thiết bị này | Mọi người |
+| POST | `/api/v1/auth/logout-all` | Đăng xuất mọi ứng dụng đang dùng API | Đã đăng nhập |
+| GET | `/api/v1/auth/me` | Tài khoản đang đăng nhập | Đã đăng nhập |
+| POST | `/api/v1/orders` | Đặt hàng | Customer |
+| GET | `/api/v1/orders/me` | Đơn hàng của tôi | Customer |
+| GET | `/api/v1/admin/orders` | Danh sách đơn, lọc `?status=`, có phân trang | Admin |
+| PATCH | `/api/v1/admin/orders/:id/status` | Chuyển trạng thái đơn | Admin |
 
 - Thành công: `{ "data": ... }`, danh sách có thêm `"meta": { page, limit, total, totalPages }`. Lỗi: `{ "error": { code, message, details } }`.
 - `GET /api/v1/products` nhận các tham số lọc của `/products` (xem bên dưới), thêm `limit` (1–50, mặc định 10) và `status` (`active`, `hidden`; chỉ có tác dụng với Admin). Khác với website, tham số lạ hoặc giá trị sai trả **400**.
-- Ghi dữ liệu cần đăng nhập Admin (cookie session), header `X-CSRF-Token` và body JSON. Đăng nhập xong phải lấy lại token.
+
+### Xác thực API
+
+1. Gọi `POST /api/v1/auth/login` với `{ "email", "password" }`: nhận `accessToken` trong JSON, còn Refresh Token nằm trong cookie `httpOnly`.
+2. Gửi token ở các request cần đăng nhập: header `Authorization: Bearer <accessToken>`, body là JSON. API không dùng session và CSRF Token của website.
+3. Access Token (JWT) sống 15 phút. Hết hạn thì API trả 401, gọi `POST /api/v1/auth/refresh` để lấy token mới.
+
+Refresh Token sống 7 ngày, mỗi lần dùng là đổi token mới. Token cũ bị dùng lại thì lần đăng nhập đó bị hủy.
+
+### Kiểm thử
+
+`npm test` chạy các file trong `tests/` bằng Node.js Test Runner và Supertest. Test đọc cấu hình từ `.env.test` và dùng database riêng `minishop_test`: tên phải kết thúc bằng `_test`, bị xóa sạch mỗi lần chạy. MongoDB phải là Replica Set.
 
 ### Postman
 
@@ -308,7 +343,9 @@ Chỉ nhận JPG, PNG, WebP; mỗi ảnh tối đa 2MB, mỗi sản phẩm tối
 ## Bảo mật
 
 - **Helmet + CSP**: chỉ chạy JavaScript từ file của website, không dùng `onclick`, `onsubmit` trong HTML.
-- **CSRF Token** (`csrf-sync`): mọi form `POST` có ô ẩn `_csrf`, API gửi token trong header `X-CSRF-Token`; thiếu hoặc sai trả về 403.
+- **CSRF Token** (`csrf-sync`): mọi form `POST` có ô ẩn `_csrf` (API dùng Bearer Token nên không cần); thiếu hoặc sai trả về 403.
+- **CORS**: chỉ website trong `CORS_ORIGINS` đọc được response của API từ trình duyệt.
+- **Refresh Token**: database chỉ lưu hash; đổi mật khẩu thì mọi ứng dụng dùng API phải đăng nhập lại.
 - **Rate Limiting**: 300 request mỗi phút; 10 lần sai mật khẩu trong 15 phút; 20 lần đăng ký mỗi giờ (tính theo IP).
 
 ### Báo cáo kiểm tra
