@@ -3,13 +3,16 @@ import {removeImages, toImagePath} from '../utils/productImages.js';
 
 const {generateToken, csrfSynchronisedProtection} = csrfSync({
     size: 32, // số byte ngẫu nhiên
-    getTokenFromRequest: (req) => req.body?._csrf, // ô ẩn trong form
+    // Form gửi token trong ô ẩn, API gửi trong header
+    getTokenFromRequest: (req) => req.body?._csrf ?? req.get('x-csrf-token'),
 });
+
+export const getCsrfToken = (req) => generateToken(req);
 
 // Cho view một HÀM lấy token: <%= csrfToken() %>. Token chỉ được tạo và lưu vào
 // session khi trang thật sự có form, nên khách chỉ xem hàng vẫn không có session
 export const loadCsrfToken = (req, res, next) => {
-    res.locals.csrfToken = () => generateToken(req);
+    res.locals.csrfToken = () => getCsrfToken(req);
     next();
 };
 

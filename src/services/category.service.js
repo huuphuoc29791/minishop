@@ -19,7 +19,7 @@ export const createCategory = (data) => Category.create(data);
 export const updateCategory = async (id, data) => {
     const category = await getCategoryById(id);
     category.set(data);
-    await category.save();
+    return category.save();
 };
 
 export const deleteCategory = async (id) => {

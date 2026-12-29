@@ -6,8 +6,8 @@ import slugify from '../utils/slugify.js';
 // Embedded Schema: thông số kỹ thuật nằm NGAY TRONG document sản phẩm
 const specSchema = new Schema(
     {
-        label: {type: String, required: true, trim: true}, // vd: 'RAM'
-        value: {type: String, required: true, trim: true}, // vd: '16GB'
+        label: {type: String, required: [true, 'Thiếu tên thông số'], trim: true},
+        value: {type: String, required: [true, 'Thiếu giá trị thông số'], trim: true},
     },
     {_id: false}, // không cần _id riêng cho từng thông số
 );
