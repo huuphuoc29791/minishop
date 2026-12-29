@@ -3,6 +3,7 @@
 import path from 'node:path';
 import {readdir, unlink} from 'node:fs/promises';
 import {connectDB, disconnectDB} from '../src/config/db.js';
+import {IS_PRODUCTION} from '../src/config/env.js';
 import Category from '../src/models/category.model.js';
 import Product from '../src/models/product.model.js';
 import slugify from '../src/utils/slugify.js';
@@ -23,11 +24,15 @@ const clearImages = async () => {
 
 const seed = async () => {
     await connectDB();
+    // Production: chỉ nạp khi database còn trống, không bao giờ xóa dữ liệu thật
+    if (IS_PRODUCTION && await Product.exists({})) {
+        throw new Error('Database production đã có sản phẩm, không nạp lại');
+    }
 
     // 1. Xóa dữ liệu cũ (xóa sản phẩm trước vì sản phẩm tham chiếu danh mục)
     await Product.deleteMany({});
     await Category.deleteMany({});
-    await clearImages();
+    if (!IS_PRODUCTION) await clearImages(); // ảnh trên máy này thuộc database ở máy này
 
     // 2. Tạo danh mục
     const createdCategories = await Category.insertMany(

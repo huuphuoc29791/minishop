@@ -46,7 +46,7 @@ Nếu báo `not running with --replSet`, làm một lần duy nhất (dữ liệ
 
 ### Tạo `SESSION_SECRET` và `JWT_SECRET`
 
-`SESSION_SECRET` ký cookie của session, `JWT_SECRET` (ít nhất 32 ký tự) ký Access Token của API. Thiếu một trong hai thì server không khởi động. Chạy lệnh sau **hai lần** để có hai chuỗi khác nhau:
+`SESSION_SECRET` ký cookie của session, `JWT_SECRET` ký Access Token của API; mỗi chuỗi ít nhất 32 ký tự. Thiếu một trong hai, hoặc hai chuỗi giống nhau, thì server không khởi động. Chạy lệnh sau **hai lần** để có hai chuỗi khác nhau:
 
 ```bash
 node -e "console.log(crypto.randomBytes(32).toString('hex'))"
@@ -67,6 +67,18 @@ Chỉ dùng khi học trên máy cá nhân, tạo bằng `npm run seed:users`.
 | `binh@minishop.test` | `khach12345` | customer | |
 | `chi@minishop.test` | `khach12345` | customer | Đang bị khóa |
 
+### Biến môi trường
+
+| Biến | Bắt buộc | Ý nghĩa |
+|---|:---:|---|
+| `MONGODB_URI` | Có | Chuỗi kết nối MongoDB |
+| `SESSION_SECRET`, `JWT_SECRET` | Có | Hai khóa khác nhau, tối thiểu 32 ký tự |
+| `NODE_ENV` | Không | `development` (mặc định), `test`, `production` |
+| `PORT` | Không | Mặc định 3000 |
+| `TRUST_PROXY` | Khi có proxy | Số reverse proxy đứng trước ứng dụng, mặc định 0 |
+| `LOG_LEVEL` | Không | Mặc định `info`; `debug` in cả truy vấn MongoDB |
+| `CORS_ORIGINS` | Không | Website được gọi API, cách nhau bằng dấu phẩy |
+
 ### Các lệnh
 
 | Lệnh | Tác dụng |
@@ -81,41 +93,46 @@ Chỉ dùng khi học trên máy cá nhân, tạo bằng `npm run seed:users`.
 | `node --env-file=.env demos/07-last-item.js` | Demo hai khách cùng mua chiếc cuối cùng (cần Replica Set) |
 | `node --env-file=.env demos/08-nosql-injection.js` | Demo NoSQL Injection và cách chặn |
 | `node demos/09-attacker.js` | Trang giả mạo tại http://localhost:4000 để thử CSRF trên máy mình |
+| `npm run db:indexes` | Làm index trong MongoDB khớp với Schema: tạo index mới, **xóa** index không còn khai báo |
+| `npm run atlas:seed`, `npm run atlas:admin` | Nạp sản phẩm và tạo Admin đầu tiên cho database production (xem mục Triển khai) |
 | `npm test` | Chạy Unit Test và Integration Test trên database riêng `minishop_test` (bị xóa sạch mỗi lần chạy, cần Replica Set) |
 | `node demos/11-jwt.js` | Demo cấu trúc JWT, sửa token thì bị phát hiện (không cần MongoDB) |
 | `node demos/12-api-client-jwt.js` | Một chương trình độc lập gọi REST API bằng JWT (mở server trước) |
+| `node --env-file=.env demos/13-n-plus-1.js` | Demo truy vấn N+1 (chạy sau `npm run seed`) |
+| `node --env-file=.env demos/14-explain.js` | Demo index với 50.000 sản phẩm giả (collection riêng, xong thì xóa) |
+| `node demos/15-reverse-proxy.js` | Reverse Proxy tí hon: http://localhost:8080 chuyển tới cổng 3000 |
 | `npx @redocly/cli lint docs/openapi.yaml` | Kiểm tra file tài liệu API (cảnh báo `license` có thể bỏ qua) |
 
-File `.env` và thư mục `uploads/` không đưa lên Git; `.env.example` là bản mẫu. `.env.test` chỉ chứa khóa để thử nên được đưa lên Git.
+File `.env`, `.env.atlas` và thư mục `uploads/` không đưa lên Git; `.env.example` là bản mẫu. `.env.test` chỉ chứa khóa để thử nên được đưa lên Git.
 
-## Cấu trúc thư mục (buổi 13)
+## Cấu trúc thư mục (buổi 14)
 
 ```text
 minishop/
 ├── public/                    (css/style.css, js/confirm.js, images/no-image.svg; Bootstrap phục vụ tại /vendor/bootstrap)
 ├── src/
-│   ├── config/                (paths, env: đọc biến môi trường, db: kết nối MongoDB, session)
+│   ├── config/                (paths, env: đọc biến môi trường, db: kết nối MongoDB, session, logger: Pino)
 │   ├── controllers/
 │   │   ├── web/               (trả HTML: home, product, category, auth, user, cart, order,
 │   │   │                       admin, admin-product, admin-category, admin-user, admin-order)
 │   │   └── api/               (trả JSON: product, category, auth, order, admin-order)
 │   ├── data/shop-info.json    (thông tin cửa hàng)
-│   ├── middlewares/           (logger, notFound, errorHandler, validateId, setLocals, uploadProductImages,
+│   ├── middlewares/           (requestLogger, notFound, errorHandler, validateId, setLocals, uploadProductImages,
 │   │                           loadFlash, loadCurrentUser, auth: requireAuth, requireGuest, requireRole, requireSelfOrAdmin,
 │   │                           securityHeaders: Helmet và CSP, csrf, rateLimit,
 │   │                           apiAuth: đọc Access Token, cors, requireJson, apiErrorHandler: dành cho API)
 │   ├── models/                (Mongoose: product.model, category.model, user.model, order.model, refresh-token.model)
-│   ├── routes/
+│   ├── routes/                (health: /health/live, /health/ready)
 │   │   ├── web/               (home, product, category, auth, user, cart, order, admin)
 │   │   └── api/               (docs: Swagger UI; v1: index, auth, product, category, order, admin)
-│   ├── services/              (product, category, auth, token, user, cart, order: logic nghiệp vụ)
+│   ├── services/              (product, category, auth, token, user, cart, order, report: logic nghiệp vụ)
 │   ├── utils/                 (createHttpError, createFormError, toFormErrors, slugify, productQuery, pageUrl,
 │   │                           productImages, password, session, flashRedirect, toText, stockMessage,
 │   │                           describeError, accessToken, toProductJson, toCategoryJson, toUserJson, toOrderJson)
 │   ├── validators/            (password, api, auth, order: kiểm tra body JSON, product-query: kiểm tra Query String của API)
 │   ├── views/                 (EJS: partials, storefront, auth, users, admin, errors)
 │   └── app.js                 (cấu hình ứng dụng Express)
-├── scripts/                   (seed.js, seed-users.js, seed-orders.js và dữ liệu mẫu trong data/)
+├── scripts/                   (seed.js, seed-users.js, seed-orders.js, create-admin.js, sync-indexes.js và dữ liệu mẫu trong data/)
 ├── uploads/products/          (ảnh tải lên, tự tạo khi có ảnh đầu tiên, không đưa lên Git)
 ├── demos/                     (các ví dụ nhỏ trong bài)
 ├── tests/                     (unit, integration, helpers: chạy bằng npm test)
@@ -123,7 +140,9 @@ minishop/
 ├── postman/                   (Postman Collection của API)
 ├── .env.example               (mẫu biến môi trường)
 ├── .env.test                  (biến môi trường cho npm test)
-├── server.js                  (khởi động server)
+├── .github/workflows/test.yml (GitHub Actions: tự chạy npm test khi push)
+├── render.yaml                (cấu hình triển khai lên Render)
+├── server.js                  (khởi động server, Graceful Shutdown)
 └── package.json
 ```
 
@@ -234,7 +253,8 @@ Lỗi `ValidationError`, trùng slug và trùng email (mã `11000`) hiển thị
 | POST | `/orders` | Đặt hàng: trừ kho và tạo đơn trong một Transaction |
 | GET | `/orders`, `/orders/:id` | Đơn hàng của tôi, chi tiết đơn (đơn của người khác trả về 404) |
 | PUT | `/orders/:id/cancel` | Khách hủy đơn đang chờ xác nhận, hoàn tồn kho |
-| GET | `/admin` | Trang tổng quan quản trị, có số đơn hàng và doanh thu đơn đã giao |
+| GET | `/admin` | Trang tổng quan quản trị, có số đơn hàng, doanh thu 6 tháng gần nhất và sản phẩm bán chạy |
+| GET | `/health/live`, `/health/ready` | Health Check: tiến trình còn sống; đã kết nối được MongoDB (mất kết nối trả 503) |
 | GET | `/admin/products` | Bảng quản lý sản phẩm, có tìm kiếm, lọc, sắp xếp, phân trang |
 | GET | `/admin/products/create` | Form thêm sản phẩm |
 | POST | `/admin/products` | Lưu sản phẩm mới, kèm tối đa 5 ảnh |
@@ -339,6 +359,26 @@ Giá trị sai được bỏ qua và dùng mặc định. `/admin/products` dùn
 ## Upload ảnh
 
 Chỉ nhận JPG, PNG, WebP; mỗi ảnh tối đa 2MB, mỗi sản phẩm tối đa 5 ảnh. Server tự đặt tên file, database chỉ lưu đường dẫn `/uploads/products/...`.
+
+## Vận hành
+
+- **Log** (Pino): mỗi request một dòng, kèm mã trong header `X-Request-Id`. Trang lỗi 500 và API trả về cùng mã đó để tra log. Không ghi header, mật khẩu, token.
+- **Graceful Shutdown**: nhận `SIGTERM`, `SIGINT` thì làm nốt request đang xử lý rồi mới tắt, tối đa 10 giây.
+- **Tối ưu**: nén response, cache file tĩnh ở production, danh mục trên menu giữ trong bộ nhớ 1 phút.
+- **CI**: GitHub Actions chạy `npm audit` và `npm test` mỗi lần push.
+
+### Triển khai
+
+`render.yaml` mô tả server trên Render, database dùng MongoDB Atlas.
+
+1. Tạo `.env.atlas` như `.env`, đặt `NODE_ENV=production`, `MONGODB_URI` của Atlas, thêm `ADMIN_EMAIL` và `ADMIN_PASSWORD` (ít nhất 12 ký tự).
+2. Chạy `npm run atlas:seed` (chỉ nạp khi database còn trống) rồi `npm run atlas:admin`. Không chạy `seed:users` cho database thật.
+3. Trên Render chọn **New > Blueprint**, chọn repository, nhập `MONGODB_URI`.
+
+### Giới hạn đã biết
+
+- Ảnh tải lên nằm trên đĩa của server, mất khi triển khai lại ở gói miễn phí.
+- Thanh toán COD mô phỏng, chưa gửi email.
 
 ## Bảo mật
 

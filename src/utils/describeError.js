@@ -22,8 +22,7 @@ const describeError = (err) => {
     }
 
     const status = err.status ?? 500;
-    if (status >= 500) {
-        console.error(err); // chi tiết chỉ nằm ở log của server
+    if (status >= 500) { // chi tiết chỉ nằm ở log của server
         return {status, message: 'Lỗi máy chủ, vui lòng thử lại sau'};
     }
     return {status, message: err.message};

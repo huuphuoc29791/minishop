@@ -70,8 +70,9 @@ const orderSchema = new Schema(
 
 // Lịch sử đơn hàng: lọc theo khách, mới nhất trước
 orderSchema.index({userId: 1, createdAt: -1});
-// Trang quản trị: lọc theo trạng thái, mới nhất trước
-orderSchema.index({status: 1, createdAt: -1});
+// Trang quản trị, mới nhất trước: lọc theo trạng thái, hoặc xem tất cả
+orderSchema.index({status: 1, createdAt: -1, _id: -1});
+orderSchema.index({createdAt: -1, _id: -1});
 
 // Mã ngắn để khách đọc qua điện thoại, ví dụ 'E44C2A17'
 orderSchema.virtual('code').get(function () {

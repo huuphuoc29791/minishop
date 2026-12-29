@@ -1,4 +1,4 @@
-import {NODE_ENV} from '../../config/env.js';
+import {IS_PRODUCTION} from '../../config/env.js';
 import * as authService from '../../services/auth.service.js';
 import * as tokenService from '../../services/token.service.js';
 import {ACCESS_TOKEN_TTL} from '../../utils/accessToken.js';
@@ -10,7 +10,7 @@ const REFRESH_COOKIE = 'minishop.refresh';
 const COOKIE_OPTIONS = {
     httpOnly: true, // JavaScript không đọc được
     sameSite: 'strict', // website lạ không khiến trình duyệt gửi được cookie này
-    secure: NODE_ENV === 'production',
+    secure: IS_PRODUCTION,
     path: '/api/v1/auth', // chỉ gửi tới các endpoint xác thực
 };
 

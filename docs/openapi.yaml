@@ -748,6 +748,9 @@ components:
           properties:
             code: { type: string, examples: [VALIDATION_ERROR] }
             message: { type: string }
+            requestId:
+              type: string
+              description: Chỉ có ở lỗi 500. Gửi mã này cho người quản trị để tra log
             details:
               type: array
               items:

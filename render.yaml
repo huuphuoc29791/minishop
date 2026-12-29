@@ -1,0 +1,23 @@
+# Mô tả hạ tầng bằng file (Blueprint). Trên Render: New > Blueprint, chọn repository
+services:
+  - type: web
+    name: minishop
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm ci
+    startCommand: node server.js
+    healthCheckPath: /health/live
+    autoDeployTrigger: checksPass # chỉ triển khai khi GitHub Actions báo đạt
+    envVars:
+      - key: NODE_VERSION
+        value: "24.24.0"
+      - key: TRUST_PROXY
+        value: "1" # kiểm tra lại bằng log, xem mục 4.4 của tài liệu
+      - key: SESSION_SECRET
+        generateValue: true # Render tự tạo chuỗi ngẫu nhiên
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false # Render hỏi giá trị, không ghi vào Git

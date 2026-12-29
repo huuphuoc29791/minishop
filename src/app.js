@@ -1,19 +1,21 @@
+import compression from 'compression';
 import express from 'express';
 import methodOverride from 'method-override';
-import {NODE_ENV} from './config/env.js';
+import {IS_PRODUCTION, TRUST_PROXY} from './config/env.js';
 import {PUBLIC_DIR, VIEWS_DIR, BOOTSTRAP_DIR, UPLOAD_DIR} from './config/paths.js';
 import sessionMiddleware from './config/session.js';
 import securityHeaders from './middlewares/securityHeaders.js';
 import {allowCrossOriginImages, apiCors} from './middlewares/cors.js';
 import {globalLimiter} from './middlewares/rateLimit.js';
 import {csrfProtection, loadCsrfToken} from './middlewares/csrf.js';
-import logger from './middlewares/logger.js';
+import requestLogger from './middlewares/requestLogger.js';
 import loadFlash from './middlewares/loadFlash.js';
 import loadCurrentUser from './middlewares/loadCurrentUser.js';
 import setLocals from './middlewares/setLocals.js';
 import notFound from './middlewares/notFound.js';
 import errorHandler from './middlewares/errorHandler.js';
 import {apiErrorHandler, apiNotFound} from './middlewares/apiErrorHandler.js';
+import healthRouter from './routes/health.routes.js';
 import apiV1Router from './routes/api/v1/index.js';
 import apiDocsRouter from './routes/api/docs.routes.js';
 import homeRouter from './routes/web/home.routes.js';
@@ -32,6 +34,8 @@ const app = express();
 // 1. Cấu hình EJS
 app.set('view engine', 'ejs');
 app.set('views', VIEWS_DIR);
+// Tin header X-Forwarded-* do đúng TRUST_PROXY proxy gần nhất gắn vào
+app.set('trust proxy', TRUST_PROXY);
 
 // 2. Biến dùng chung cho mọi view, trong suốt vòng đời ứng dụng
 app.locals.shopName = 'MiniShop';
@@ -40,12 +44,18 @@ app.locals.pageUrl = pageUrl; // tạo link phân trang trong view
 app.locals.orderStatus = ORDER_STATUS; // nhãn, màu trạng thái đơn hàng
 
 // 3. Middleware dùng chung cho website và API
-if (NODE_ENV !== 'test') app.use(logger); // chạy test thì không in log
+app.use(requestLogger); // → req.id, req.log
 app.use(securityHeaders); // đặt TRƯỚC file tĩnh để ảnh, CSS cũng có header bảo mật
+app.use('/health', healthRouter); // trước limiter, session: nhẹ và luôn trả lời
+app.use(compression()); // nén HTML, CSS, JS, JSON trước khi gửi
 app.use(['/images', '/uploads'], allowCrossOriginImages);
-app.use(express.static(PUBLIC_DIR));
-app.use('/vendor/bootstrap', express.static(BOOTSTRAP_DIR));
-app.use('/uploads', express.static(UPLOAD_DIR)); // nosniff đã có trong Helmet
+// Development: 0, sửa CSS là thấy ngay. Production: trình duyệt giữ lại để dùng
+app.use(express.static(PUBLIC_DIR, {maxAge: IS_PRODUCTION ? '1h' : 0}));
+app.use('/vendor/bootstrap', express.static(BOOTSTRAP_DIR, {
+    maxAge: IS_PRODUCTION ? '7d' : 0,
+}));
+// Tên ảnh là UUID, đổi ảnh là đổi tên → giữ 1 năm, không cần hỏi lại
+app.use('/uploads', express.static(UPLOAD_DIR, {maxAge: '1y', immutable: true}));
 app.use('/api', apiCors); // trước limiter: response 429 cũng phải có header CORS
 app.use(globalLimiter); // sau file tĩnh: tải ảnh, CSS không bị tính
 app.use(express.json());

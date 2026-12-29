@@ -22,7 +22,13 @@ const API_FIELDS = {category: 'categoryId'};
 export const apiErrorHandler = (err, req, res, next) => {
     const {status, message} = describeError(err);
     const error = {code: err.apiCode ?? CODES[status] ?? 'BAD_REQUEST', message};
-    if (status >= 500) error.code = 'INTERNAL_ERROR';
+    if (status >= 500) {
+        error.code = 'INTERNAL_ERROR';
+        // Người dùng gửi mã này, ta tìm đúng dòng log.
+        // Không dùng req.id: ở route có :id, validateId đã ghi đè bằng id trên URL
+        error.requestId = res.get('X-Request-Id');
+        res.err = err; // requestLogger ghi kèm stack trace vào dòng log
+    }
     // Chuẩn HTTP yêu cầu: response 401 phải cho biết cách xác thực
     if (status === 401) res.set('WWW-Authenticate', 'Bearer');
 

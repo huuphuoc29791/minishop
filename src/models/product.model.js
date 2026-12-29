@@ -69,7 +69,9 @@ const productSchema = new Schema(
 
 // Index cho các truy vấn thường gặp ở trang danh sách
 productSchema.index({category: 1, price: 1});
-productSchema.index({createdAt: -1});
+// Trang danh sách và sản phẩm nổi bật: đang bán, mới nhất trước. Thứ tự trường phải
+// khớp với sort({ createdAt: -1, _id: -1 }) thì MongoDB mới không phải sắp xếp lại
+productSchema.index({isActive: 1, createdAt: -1, _id: -1});
 
 // Hook: chạy trước khi kiểm tra dữ liệu (create, save, insertMany).
 // Dùng function thường vì cần `this` là document

@@ -1,5 +1,6 @@
 import path from 'node:path';
 import {unlink} from 'node:fs/promises';
+import logger from '../config/logger.js';
 import {PRODUCT_IMAGE_DIR} from '../config/paths.js';
 
 // File của Multer → đường dẫn lưu trong database, dùng được ngay cho <img src>
@@ -14,7 +15,7 @@ export const removeImages = async (imagePaths) => {
                 // basename: chỉ lấy tên file, luôn nằm trong PRODUCT_IMAGE_DIR
                 await unlink(path.join(PRODUCT_IMAGE_DIR, path.basename(imagePath)));
             } catch (err) {
-                console.warn(`Không xóa được ảnh ${imagePath}: ${err.code}`);
+                logger.warn(`Không xóa được ảnh ${imagePath}: ${err.code}`);
             }
         }),
     );

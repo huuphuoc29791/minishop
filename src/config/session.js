@@ -1,7 +1,7 @@
 import session from 'express-session';
 import MongoStore from 'connect-mongo';
 import mongoose from 'mongoose';
-import {NODE_ENV, SESSION_SECRET} from './env.js';
+import {IS_PRODUCTION, SESSION_SECRET} from './env.js';
 
 export const SESSION_COOKIE = 'minishop.sid';
 const ONE_DAY = 24 * 60 * 60 * 1000; // mili giây
@@ -23,7 +23,7 @@ const sessionMiddleware = session({
     cookie: {
         httpOnly: true, // JavaScript trong trang không đọc được cookie
         sameSite: 'lax', // không gửi cookie theo request POST từ website khác
-        secure: NODE_ENV === 'production', // production: chỉ gửi qua HTTPS
+        secure: IS_PRODUCTION, // production: chỉ gửi qua HTTPS
         maxAge: ONE_DAY,
     },
 });
