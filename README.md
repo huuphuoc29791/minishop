@@ -15,7 +15,7 @@ npm run seed:orders    # xóa mọi đơn hàng và nạp lại 24 đơn mẫu (
 npm run dev
 ```
 
-Mở http://localhost:3000
+Mở http://localhost:3000. Tài liệu REST API: http://localhost:3000/api/docs
 
 ### Bật Replica Set
 
@@ -79,33 +79,43 @@ Chỉ dùng khi học trên máy cá nhân, tạo bằng `npm run seed:users`.
 | `node --env-file=.env demos/07-last-item.js` | Demo hai khách cùng mua chiếc cuối cùng (cần Replica Set) |
 | `node --env-file=.env demos/08-nosql-injection.js` | Demo NoSQL Injection và cách chặn |
 | `node demos/09-attacker.js` | Trang giả mạo tại http://localhost:4000 để thử CSRF trên máy mình |
+| `node demos/10-api-client.js` | Một chương trình độc lập gọi REST API (mở server trước) |
+| `npx @redocly/cli lint docs/openapi.yaml` | Kiểm tra file tài liệu API (cảnh báo `license` có thể bỏ qua) |
 
 File `.env` và thư mục `uploads/` không đưa lên Git; `.env.example` là bản mẫu.
 
-## Cấu trúc thư mục (buổi 11)
+## Cấu trúc thư mục (buổi 12)
 
 ```text
 minishop/
 ├── public/                    (css/style.css, js/confirm.js, images/no-image.svg; Bootstrap phục vụ tại /vendor/bootstrap)
 ├── src/
 │   ├── config/                (paths, env: đọc biến môi trường, db: kết nối MongoDB, session)
-│   ├── controllers/web/       (home, product, category, auth, user, cart, order,
-│   │                           admin, admin-product, admin-category, admin-user, admin-order)
+│   ├── controllers/
+│   │   ├── web/               (trả HTML: home, product, category, auth, user, cart, order,
+│   │   │                       admin, admin-product, admin-category, admin-user, admin-order)
+│   │   └── api/               (trả JSON: product, category)
 │   ├── data/shop-info.json    (thông tin cửa hàng)
 │   ├── middlewares/           (logger, notFound, errorHandler, validateId, setLocals, uploadProductImages,
 │   │                           loadFlash, loadCurrentUser, auth: requireAuth, requireGuest, requireRole, requireSelfOrAdmin,
-│   │                           securityHeaders: Helmet và CSP, csrf, rateLimit)
+│   │                           securityHeaders: Helmet và CSP, csrf, rateLimit,
+│   │                           apiAuth, requireJson, apiErrorHandler: dành cho API)
 │   ├── models/                (Mongoose: product.model, category.model, user.model, order.model)
-│   ├── routes/web/            (home, product, category, auth, user, cart, order, admin)
+│   ├── routes/
+│   │   ├── web/               (home, product, category, auth, user, cart, order, admin)
+│   │   └── api/               (docs: Swagger UI; v1: index, product, category)
 │   ├── services/              (product, category, auth, user, cart, order: logic nghiệp vụ)
 │   ├── utils/                 (createHttpError, createFormError, toFormErrors, slugify, productQuery, pageUrl,
-│   │                           productImages, password, session, flashRedirect, toText, stockMessage)
-│   ├── validators/            (password.validator)
+│   │                           productImages, password, session, flashRedirect, toText, stockMessage,
+│   │                           describeError, toProductJson, toCategoryJson)
+│   ├── validators/            (password, api: kiểm tra body JSON, product-query: kiểm tra Query String của API)
 │   ├── views/                 (EJS: partials, storefront, auth, users, admin, errors)
 │   └── app.js                 (cấu hình ứng dụng Express)
 ├── scripts/                   (seed.js, seed-users.js, seed-orders.js và dữ liệu mẫu trong data/)
 ├── uploads/products/          (ảnh tải lên, tự tạo khi có ảnh đầu tiên, không đưa lên Git)
 ├── demos/                     (các ví dụ nhỏ trong bài)
+├── docs/openapi.yaml          (mô tả REST API theo OpenAPI 3.1)
+├── postman/                   (Postman Collection của API)
 ├── .env.example               (mẫu biến môi trường)
 ├── server.js                  (khởi động server)
 └── package.json
@@ -230,6 +240,35 @@ Lỗi `ValidationError`, trùng slug và trùng email (mã `11000`) hiển thị
 
 Form HTML gửi `PUT`, `DELETE` qua `POST ...?_method=PUT` nhờ `method-override`.
 
+## REST API
+
+Tài liệu và dùng thử: http://localhost:3000/api/docs (Swagger UI, đọc từ `docs/openapi.yaml`). Sửa API thì sửa file này trong cùng commit, rồi khởi động lại server.
+
+| Method | Endpoint | Chức năng | Quyền |
+|---|---|---|---|
+| GET | `/api/v1/products` | Danh sách sản phẩm, có lọc và phân trang | Mọi người |
+| GET | `/api/v1/products/:id` | Chi tiết (sản phẩm đang ẩn: chỉ Admin, người khác nhận 404) | Mọi người |
+| POST | `/api/v1/products` | Tạo | Admin |
+| PUT | `/api/v1/products/:id` | Thay thế toàn bộ, trường không gửi về mặc định | Admin |
+| PATCH | `/api/v1/products/:id` | Sửa một phần | Admin |
+| DELETE | `/api/v1/products/:id` | Xóa | Admin |
+| GET | `/api/v1/categories` | Danh sách danh mục | Mọi người |
+| GET | `/api/v1/categories/:id` | Chi tiết | Mọi người |
+| POST | `/api/v1/categories` | Tạo | Admin |
+| PATCH | `/api/v1/categories/:id` | Sửa một phần | Admin |
+| DELETE | `/api/v1/categories/:id` | Xóa (còn sản phẩm thì trả 409) | Admin |
+| GET | `/api/v1/csrf-token` | Lấy CSRF Token | Mọi người |
+
+- Thành công: `{ "data": ... }`, danh sách có thêm `"meta": { page, limit, total, totalPages }`. Lỗi: `{ "error": { code, message, details } }`.
+- `GET /api/v1/products` nhận các tham số lọc của `/products` (xem bên dưới), thêm `limit` (1–50, mặc định 10) và `status` (`active`, `hidden`; chỉ có tác dụng với Admin). Khác với website, tham số lạ hoặc giá trị sai trả **400**.
+- Ghi dữ liệu cần đăng nhập Admin (cookie session), header `X-CSRF-Token` và body JSON. Đăng nhập xong phải lấy lại token.
+
+### Postman
+
+1. Trong Postman chọn **Import**, kéo thả `postman/minishop.postman_collection.json`.
+2. Mở **MiniShop API**, tab **Variables**, kiểm tra `baseUrl` là `http://localhost:3000`.
+3. Chạy `npm run seed` và `npm run seed:users`, mở server, rồi bấm **Run** để chạy cả bộ theo thứ tự.
+
 ## Quyền truy cập Admin Routes
 
 Cả khu vực `/admin` được khóa tại một chỗ: `router.use(requireAuth, requireRole('admin'))` trong `admin.routes.js`.
@@ -269,7 +308,7 @@ Chỉ nhận JPG, PNG, WebP; mỗi ảnh tối đa 2MB, mỗi sản phẩm tối
 ## Bảo mật
 
 - **Helmet + CSP**: chỉ chạy JavaScript từ file của website, không dùng `onclick`, `onsubmit` trong HTML.
-- **CSRF Token** (`csrf-sync`): mọi form `POST` có ô ẩn `_csrf`; thiếu hoặc sai trả về 403.
+- **CSRF Token** (`csrf-sync`): mọi form `POST` có ô ẩn `_csrf`, API gửi token trong header `X-CSRF-Token`; thiếu hoặc sai trả về 403.
 - **Rate Limiting**: 300 request mỗi phút; 10 lần sai mật khẩu trong 15 phút; 20 lần đăng ký mỗi giờ (tính theo IP).
 
 ### Báo cáo kiểm tra

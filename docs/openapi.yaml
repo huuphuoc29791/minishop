@@ -1,0 +1,428 @@
+openapi: 3.1.0
+info:
+  title: MiniShop API
+  version: 1.0.0
+  description: >
+    REST API của MiniShop. Đọc dữ liệu không cần đăng nhập. Ghi dữ liệu cần đăng nhập
+    bằng tài khoản Admin và gửi kèm CSRF Token.
+servers:
+  - url: /api/v1
+security: [] # mặc định: không cần đăng nhập
+tags:
+  - name: Products
+    description: Sản phẩm
+  - name: Categories
+    description: Danh mục
+  - name: Session
+    description: Dùng tạm trong giai đoạn API dựa vào Session
+
+paths:
+  /csrf-token:
+    get:
+      tags: [Session]
+      summary: Lấy CSRF Token
+      operationId: getCsrfToken
+      responses:
+        '200':
+          description: Token của session hiện tại
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [csrfToken]
+                    properties:
+                      csrfToken: { type: string }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /products:
+    get:
+      tags: [Products]
+      summary: Danh sách sản phẩm
+      operationId: listProducts
+      parameters:
+        - { name: q, in: query, description: Từ khóa, schema: { type: string } }
+        - { name: categoryId, in: query, schema: { $ref: '#/components/schemas/Id' } }
+        - { name: minPrice, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: maxPrice, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: stock, in: query, schema: { type: string, enum: [in, out] } }
+        - name: status
+          in: query
+          description: Chỉ có tác dụng với Admin
+          schema: { type: string, enum: [active, hidden] }
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [newest, price-asc, price-desc, name-asc]
+            default: newest
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+      responses:
+        '200':
+          description: Một trang sản phẩm
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Product' }
+                  meta: { $ref: '#/components/schemas/PageMeta' }
+        '400': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [Products]
+      summary: Tạo sản phẩm
+      operationId: createProduct
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductInput' }
+      responses:
+        '201':
+          description: Đã tạo
+          headers:
+            Location:
+              description: Địa chỉ của sản phẩm mới
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductResponse' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+
+  /products/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Products]
+      summary: Chi tiết sản phẩm
+      operationId: getProduct
+      responses:
+        '200':
+          description: Sản phẩm
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductResponse' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    put:
+      tags: [Products]
+      summary: Thay thế toàn bộ dữ liệu sản phẩm
+      description: Trường không gửi trở về mặc định. Không ảnh hưởng tới ảnh.
+      operationId: replaceProduct
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductInput' }
+      responses:
+        '200':
+          description: Sản phẩm sau khi thay thế
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductResponse' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [Products]
+      summary: Sửa một phần sản phẩm
+      operationId: updateProduct
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductPatch' }
+      responses:
+        '200':
+          description: Sản phẩm sau khi sửa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductResponse' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [Products]
+      summary: Xóa sản phẩm
+      operationId: deleteProduct
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        '204': { description: Đã xóa }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /categories:
+    get:
+      tags: [Categories]
+      summary: Danh sách danh mục
+      operationId: listCategories
+      responses:
+        '200':
+          description: Mọi danh mục, kèm số sản phẩm đang bán
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Category' }
+        '429': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [Categories]
+      summary: Tạo danh mục
+      operationId: createCategory
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoryInput' }
+      responses:
+        '201':
+          description: Đã tạo
+          headers:
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CategoryResponse' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+
+  /categories/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Categories]
+      summary: Chi tiết danh mục
+      operationId: getCategory
+      responses:
+        '200':
+          description: Danh mục
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CategoryResponse' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [Categories]
+      summary: Sửa danh mục
+      operationId: updateCategory
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoryPatch' }
+      responses:
+        '200':
+          description: Danh mục sau khi sửa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CategoryResponse' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [Categories]
+      summary: Xóa danh mục
+      description: Trả 409 nếu danh mục còn sản phẩm.
+      operationId: deleteCategory
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        '204': { description: Đã xóa }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: minishop.sid
+      description: Trình duyệt tự gửi sau khi đăng nhập ở /login. Không cần điền.
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: Giá trị lấy từ GET /csrf-token
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+
+  responses:
+    Error:
+      description: Lỗi
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  schemas:
+    Id:
+      type: string
+      pattern: '^[0-9a-fA-F]{24}$'
+      examples: ['6b2f1c6456a85160f568854a']
+
+    Spec:
+      type: object
+      required: [label, value]
+      properties:
+        label: { type: string, examples: [RAM] }
+        value: { type: string, examples: [16GB] }
+
+    Product:
+      type: object
+      required: [id, name, slug, price, stock, inStock, isActive, category, specs, images]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        slug: { type: string }
+        price: { type: integer }
+        stock: { type: integer }
+        inStock: { type: boolean }
+        isActive: { type: boolean }
+        category:
+          type: [object, 'null']
+          properties:
+            id: { $ref: '#/components/schemas/Id' }
+            name: { type: string }
+        description: { type: string }
+        specs:
+          type: array
+          items: { $ref: '#/components/schemas/Spec' }
+        images:
+          type: array
+          items: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    ProductPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 2, maxLength: 100 }
+        price: { type: integer, minimum: 1 }
+        stock: { type: integer, minimum: 0 }
+        categoryId: { $ref: '#/components/schemas/Id' }
+        description: { type: string, maxLength: 1000 }
+        isActive: { type: boolean, default: true }
+        specs:
+          type: array
+          items: { $ref: '#/components/schemas/Spec' }
+
+    ProductInput:
+      description: Như ProductPatch, nhưng 4 trường dưới đây là bắt buộc
+      allOf:
+        - $ref: '#/components/schemas/ProductPatch'
+      required: [name, price, stock, categoryId]
+
+    ProductResponse:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: '#/components/schemas/Product' }
+
+    PageMeta:
+      type: object
+      required: [page, limit, total, totalPages]
+      properties:
+        page: { type: integer }
+        limit: { type: integer }
+        total: { type: integer }
+        totalPages: { type: integer }
+
+    Category:
+      type: object
+      required: [id, name, slug, description]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: string }
+        productCount: { type: integer, description: Chỉ có trong danh sách }
+
+    CategoryPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 2, maxLength: 50 }
+        description: { type: string, maxLength: 255 }
+
+    CategoryInput:
+      allOf:
+        - $ref: '#/components/schemas/CategoryPatch'
+      required: [name]
+
+    CategoryResponse:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: '#/components/schemas/Category' }
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, examples: [VALIDATION_ERROR] }
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                required: [field, message]
+                properties:
+                  field: { type: string }
+                  message: { type: string }

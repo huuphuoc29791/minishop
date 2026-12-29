@@ -11,6 +11,9 @@ import loadCurrentUser from './middlewares/loadCurrentUser.js';
 import setLocals from './middlewares/setLocals.js';
 import notFound from './middlewares/notFound.js';
 import errorHandler from './middlewares/errorHandler.js';
+import {apiErrorHandler, apiNotFound} from './middlewares/apiErrorHandler.js';
+import apiV1Router from './routes/api/v1/index.js';
+import apiDocsRouter from './routes/api/docs.routes.js';
 import homeRouter from './routes/web/home.routes.js';
 import productRouter from './routes/web/product.routes.js';
 import categoryRouter from './routes/web/category.routes.js';
@@ -46,12 +49,20 @@ app.use(express.urlencoded({extended: false}));
 app.use(methodOverride('_method')); // POST ...?_method=PUT → PUT
 // Session đặt SAU file tĩnh: tải ảnh, CSS không cần đọc session từ database
 app.use(sessionMiddleware); // → req.session
-app.use(loadFlash); // → res.locals.flash
 app.use(loadCurrentUser); // → req.user, res.locals.currentUser
+
+// 4. REST API: đứng TRƯỚC các middleware chỉ phục vụ view.
+// Tự kiểm tra CSRF, tự trả 404, nên request /api không bao giờ đi xuống phần web
+app.use('/api/docs', apiDocsRouter);
+app.use('/api/v1', apiV1Router);
+app.use('/api', apiNotFound);
+
+// 5. Middleware cho trang web
+app.use(loadFlash); // → res.locals.flash
 app.use(loadCsrfToken); // → res.locals.csrfToken() cho các form
 app.use(setLocals);
 
-// 4. Router. /admin đứng trước csrfProtection vì có form upload,
+// 6. Router của trang web. /admin đứng trước csrfProtection vì có form upload,
 // router này tự gắn csrfProtection bên trong
 app.use('/admin', adminRouter);
 app.use(csrfProtection); // bảo vệ MỌI route bên dưới
@@ -63,8 +74,9 @@ app.use('/users', userRouter);
 app.use('/cart', cartRouter);
 app.use('/orders', orderRouter);
 
-// 5. 404 và xử lý lỗi
+// 7. 404 và xử lý lỗi. Lỗi của /api trả JSON, còn lại hiện trang lỗi
 app.use(notFound);
+app.use('/api', apiErrorHandler);
 app.use(errorHandler);
 
 export default app;

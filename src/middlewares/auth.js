@@ -23,7 +23,7 @@ export const requireGuest = (req, res, next) => {
 // requireRole('admin') trả về một middleware
 export const requireRole = (...roles) => (req, res, next) => {
     if (!roles.includes(req.user.role)) {
-        return next(createHttpError(403, 'Bạn không có quyền truy cập trang này'));
+        return next(createHttpError(403, 'Bạn không có quyền thực hiện thao tác này'));
     }
     next();
 };
